@@ -27,11 +27,11 @@ test('built homepage has no blocking external styles or eager model, map and PDF
   assert.ok(jsBytes < 150 * 1024, 'Initial compressed JavaScript exceeded 150 KiB')
 })
 
-test('homepage defers the long charging clips and stays within video budgets', () => {
+test('homepage avoids preloading the intro and stays within video budgets', () => {
   const assets = new URL('../dist/assets/', import.meta.url)
   const html = readFileSync(new URL('../index.html', assets), 'utf8')
-  assert.doesNotMatch(html, /charge-(896|1600)-[^"]+\.mp4/)
-  for (const [name, limitKiB] of [['station', 150], ['charge-896', 2048], ['charge-1600', 4096]]) {
+  assert.doesNotMatch(html, /intro-(960|1920)-[^"]+\.mp4/)
+  for (const [name, limitKiB] of [['intro-960', 2048], ['intro-1920', 6144]]) {
     const file = readdirSync(assets).find(f => f.startsWith(name + '-') && f.endsWith('.mp4'))
     assert.ok(file, 'Missing video ' + name)
     assert.ok(statSync(new URL(file, assets)).size <= limitKiB * 1024, name + ' exceeds video budget')

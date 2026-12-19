@@ -1,18 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowRight, ChevronsDown, Navigation, Zap } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowRight, ChevronsDown, Navigation, Pause, Play, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import arrival from '../assets/charging/arrival.webp'
-import ready from '../assets/charging/ready.webp'
 import connected from '../assets/charging/connected.webp'
-import station from '../assets/charging/station.mp4'
-import drive from '../assets/charging/charge-1600.mp4'
-import driveSmall from '../assets/charging/charge-896.mp4'
+import desktop from '../assets/charging/intro-1920.mp4'
+import mobile from '../assets/charging/intro-960.mp4'
 import './ChargingIntro.css'
 
-// The supplied render is split at 2.6 s. The station has landed, just before
-// the camera turns to the road. The last part of the scroll holds the copy.
-const REVEAL = 0.8
-const chapters = ['Station ready', 'EV arriving', 'Plugging in', 'Charging']
 const stats = [
   ['142+', 'MPPKVVCL nodes'],
   ['8.4 MW', 'Clean grid power'],
@@ -41,178 +34,156 @@ function focusAt(time: number) {
   return [50, 74]
 }
 
-export default function ChargingIntro() {
-  const track = useRef<HTMLElement>(null)
-  const stage = useRef<HTMLDivElement>(null)
-  const arrivalVideo = useRef<HTMLVideoElement>(null)
-  const scrollVideo = useRef<HTMLVideoElement>(null)
-  const title = useRef<HTMLHeadingElement>(null)
-  const [chapter, setChapter] = useState(0)
-  const [landed, setLanded] = useState(false)
-  const [revealed, setRevealed] = useState(false)
-  const [still, setStill] = useState(() =>
-    matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+// The image and the moving light share the same coordinates at every crop.
+function ChargingStill() {
+  const cable = 'M 95 78 C 110 186 156 322 220 447 Q 255 535 333 533 C 378 540 373 434 445 438'
+  return (
+    <svg className="charge-last" viewBox="0 0 3840 2160" preserveAspectRatio="xMidYMid slice">
+      <image href={connected} width="3840" height="2160" />
+      <g transform="translate(960 732)" fill="none" strokeLinecap="round">
+        <path d={cable} stroke="#101b21" strokeWidth="24" />
+        <path className="charge-current" d={cable} pathLength="100" stroke="#c5ffec" strokeWidth="18" />
+        <circle className="charge-socket" cx="474" cy="437" r="23" fill="#67ffbb" />
+      </g>
+    </svg>
   )
+}
+
+function Welcome() {
+  return (
+    <div className="charge-welcome">
+      <svg viewBox="0 0 1440 700" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="current-color">
+            <stop stopColor="#48bfff" />
+            <stop offset=".48" stopColor="#79fbd0" />
+            <stop offset="1" stopColor="#14f5ac" />
+          </linearGradient>
+        </defs>
+        <g stroke="url(#current-color)" fill="none">
+          {Array.from({ length: 18 }, (_, i) => (
+            <path key={i} d={`M -10 ${448+i*8} C 260 ${700-i*10} 350 ${345+i*16} 720 ${510+i*3} S 1200 ${634-i*16} 1450 ${336+i*11}`} opacity={0.08 + i * 0.008} />
+          ))}
+          <path className="charge-spark" pathLength="100" d="M -10 512 C 260 620 350 473 720 534 S 1200 506 1450 424" />
+        </g>
+      </svg>
+      <div className="charge-wordmark font-space">ChargeSense</div>
+    </div>
+  )
+}
+
+type Phase = 'welcome' | 'movie' | 'complete'
+
+function preferStill() {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+}
+
+export default function ChargingIntro() {
+  const stage = useRef<HTMLDivElement>(null)
+  const film = useRef<HTMLVideoElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+  const [phase, setPhase] = useState<Phase>(() => preferStill() ? 'complete' : 'welcome')
+  const [source] = useState(() => matchMedia('(max-width: 760px)').matches ? mobile : desktop)
+  const [paused, setPaused] = useState(false)
+  const [waiting, setWaiting] = useState(false)
+  const showCopy = phase === 'complete'
+  const finish = useCallback(() => setPhase('complete'), [])
 
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const change = () => setStill(motion.matches)
+    const change = () => { if (motion.matches) finish() }
     motion.addEventListener('change', change)
     return () => motion.removeEventListener('change', change)
-  }, [])
+  }, [finish])
+
+  useLayoutEffect(() => {
+    if (phase === 'complete') return
+    const root = document.documentElement
+    const handleScroll = () => {
+      if (window.scrollY <= 0) return
+      // Keep anchor links and keyboard navigation to content below the film usable.
+      const focus = document.activeElement
+      if (location.hash === '#portals' ||
+          (focus instanceof HTMLElement && focus.closest('.charge-track ~ *'))) {
+        finish()
+      } else if (phase === 'welcome') {
+        setPhase('movie')
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
+    }
+    if (phase === 'movie') {
+      root.classList.add('charge-playing')
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      root.classList.remove('charge-playing')
+    }
+  }, [phase, finish])
+
+  const play = useCallback(() => {
+    const movie = film.current
+    if (!movie) return
+    setWaiting(true)
+    void movie.play().catch(error => {
+      if (error.name === 'AbortError') return
+      if (error.name === 'NotAllowedError') {
+        setWaiting(false)
+        setPaused(true)
+      } else finish()
+    })
+  }, [finish])
 
   useEffect(() => {
-    const section = track.current!
-    const panel = stage.current!
-    const opening = arrivalVideo.current
-    const film = scrollVideo.current
-    if (still || !opening || !film) return
+    if (phase === 'movie') play()
+  }, [phase, play])
 
-    let disposed = false
-    let settled = false
-    let loaded = false
-    let lastChapter = 0
-    let target = 0
-    let current = 0
-    let frame = 0
-    let previousTime = 0
-    let start = 0
-    let span = 1
-
-    function finishArrival() {
-      if (disposed || settled) return
-      settled = true
-      opening!.pause()
-      setLanded(true)
-    }
-
-    function seek() {
-      if (!film || film.readyState < 1 || film.seeking || !Number.isFinite(film.duration)) return
-      const time = Math.min(film.duration - 1 / 30, current / REVEAL * film.duration)
-      if (Math.abs(film.currentTime - time) > 1 / 60) film.currentTime = time
-    }
-
-    function showFrame() {
-      if (!film || disposed) return
-      const [position, height] = focusAt(film.currentTime)
-      panel.style.setProperty('--focus', position + '%')
-      panel.style.setProperty('--shot', height + 'vw')
-      panel.dataset.playing = 'true'
-      seek()
-    }
-
-    function paint(time: number) {
-      const dt = Math.min(64, time - previousTime || 16)
-      previousTime = time
-      // Smooth discrete mouse wheel steps without taking over native scrolling.
-      current += (target - current) * (1 - Math.exp(-dt / 95))
-      if (Math.abs(target - current) < 0.0008) current = target
-      const seconds = clamp(current / REVEAL) * 15.4
-      const next = seconds < 2.7 ? 0 : seconds < 6.7 ? 1 : seconds < 10.6 ? 2 : 3
-      if (next !== lastChapter) {
-        setChapter(next)
-        lastChapter = next
-      }
-      panel.style.setProperty('--progress', String(clamp(current / REVEAL)))
-      seek()
-      frame = current === target ? 0 : requestAnimationFrame(paint)
-    }
-
-    function update() {
-      const next = clamp((window.scrollY - start) / span)
-      if (next === target) return
-      target = next
-      if (target > 0) finishArrival()
-      if (target > 0 && target < REVEAL && !loaded) {
-        loaded = true
-        film!.src = matchMedia('(max-width: 760px)').matches ? driveSmall : drive
-      }
-      setRevealed(target >= REVEAL)
-      if (target >= REVEAL) current = target
-      if (!frame) {
-        previousTime = performance.now() - 16
-        frame = requestAnimationFrame(paint)
-      }
-    }
-
-    function measure() {
-      start = window.scrollY + section.getBoundingClientRect().top
-      // The header stays above the pinned scene, including the mobile nav row.
-      start -= parseFloat(getComputedStyle(panel).top)
-      span = Math.max(1, section.offsetHeight - panel.offsetHeight)
-      update()
-    }
-
-    film.addEventListener('loadedmetadata', seek)
-    film.addEventListener('loadeddata', showFrame)
-    film.addEventListener('seeked', showFrame)
-    opening.addEventListener('ended', finishArrival)
-    opening.addEventListener('error', finishArrival)
-    measure()
-    if (!settled) {
-      opening.playbackRate = 0.46
-      void opening.play().catch(finishArrival)
-    }
-    const timeout = window.setTimeout(finishArrival, 5500)
-    window.addEventListener('resize', measure)
-    window.addEventListener('scroll', update, { passive: true })
-    return () => {
-      disposed = true
-      cancelAnimationFrame(frame)
-      window.clearTimeout(timeout)
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', measure)
-      film.removeEventListener('loadedmetadata', seek)
-      film.removeEventListener('loadeddata', showFrame)
-      film.removeEventListener('seeked', showFrame)
-      opening.removeEventListener('ended', finishArrival)
-      opening.removeEventListener('error', finishArrival)
-      opening.pause()
-    }
-  }, [still])
-
-  const goTo = (progress: number) => {
-    const section = track.current!
-    const panel = stage.current!
-    const top = window.scrollY + section.getBoundingClientRect().top - parseFloat(getComputedStyle(panel).top)
-    const distance = section.offsetHeight - panel.offsetHeight
-    window.scrollTo({ top: top + distance * progress, behavior: progress === 1 ? 'instant' : 'smooth' })
-    if (progress === 1) {
-      setRevealed(true)
-      requestAnimationFrame(() => title.current?.focus({ preventScroll: true }))
-    }
+  function updateFrame(movie: HTMLVideoElement) {
+    if (!stage.current || !Number.isFinite(movie.duration)) return
+    // The original station descent precedes the road shot by 2.6 seconds.
+    const [position, height] = focusAt(movie.currentTime - 2.6)
+    stage.current.style.setProperty('--focus', position + '%')
+    stage.current.style.setProperty('--shot', height + 'vw')
+    stage.current.style.setProperty('--progress', String(movie.currentTime / movie.duration))
   }
 
-  const showCopy = revealed || still
   return (
-    <section ref={track} className="charge-track" data-still={still} aria-label="ChargeSense AI">
+    <section className="charge-track" data-phase={phase} aria-label="ChargeSense AI">
       <div ref={stage} className="charge-stage" data-reveal={showCopy}>
         <div className="charge-scene" aria-hidden="true">
-          {showCopy && <img className="charge-last" src={connected} alt="" />}
-          {!still && <>
-            <video ref={arrivalVideo} className="charge-arrival" src={station} poster={arrival}
-              muted playsInline preload="auto" disablePictureInPicture />
-            {landed && <img className="charge-ready" src={ready} alt="" />}
-            <video ref={scrollVideo} className="charge-film" muted playsInline preload="auto"
-              disablePictureInPicture onError={() => { if (!showCopy) goTo(1) }} />
-          </>}
+          {phase === 'movie' && (
+            <video ref={film} className="charge-film" muted playsInline disablePictureInPicture
+              src={source}
+              onTimeUpdate={event => updateFrame(event.currentTarget)}
+              onPlaying={() => { setPaused(false); setWaiting(false) }}
+              onPause={() => { setPaused(true); setWaiting(false) }}
+              onWaiting={() => setWaiting(true)} onEnded={finish} onError={finish} />
+          )}
+          {phase !== 'welcome' && <ChargingStill />}
         </div>
         <div className="charge-shade" aria-hidden="true" />
-        <div className="charge-controls" inert={showCopy}>
-          <div className="charge-step">
-            <span>0{chapter + 1}</span>
+        {phase === 'welcome' && <>
+          <Welcome />
+          <button type="button" className="charge-scroll" onClick={() => setPhase('movie')}>
+            Scroll to play <ChevronsDown size={24} />
+          </button>
+        </>}
+        {!showCopy && <div className="charge-controls">
+          {phase === 'movie' && <>
+            <button type="button" onClick={() => paused ? play() : film.current?.pause()}>
+              {paused ? <Play size={16} /> : <Pause size={16} />}
+              {paused ? 'Play' : waiting ? 'Loading…' : 'Pause'}
+            </button>
             <div className="charge-line"><i /></div>
-            {landed ? chapters[chapter] : 'Station arriving'}
-          </div>
-          <button type="button" className="charge-scroll" onClick={() => goTo([0.27, 0.46, 0.61, 1][chapter])}>
-            <span><ArrowDown size={17} /></span>
-            {chapter === 3 ? 'Explore ChargeSense' : 'Scroll to charge'}
-          </button>
-          <button type="button" className="charge-skip" onClick={() => goTo(1)}>
-            Skip intro <ChevronsDown size={16} />
-          </button>
-        </div>
+          </>}
+          <button type="button" className="charge-skip" onClick={() => {
+            finish()
+            requestAnimationFrame(() => title.current?.focus({ preventScroll: true }))
+          }}>Skip intro <ChevronsDown size={16} /></button>
+        </div>}
         <div className="charge-content" inert={!showCopy}>
           <div className="charge-kicker"><i /> Indore · MPPKVVCL Smart Grid</div>
           <h1 ref={title} tabIndex={-1} className="font-space">
