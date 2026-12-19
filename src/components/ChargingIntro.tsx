@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type TouchEvent } from 'react'
 import { ArrowRight, ChevronsDown, Navigation, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import connected from '../assets/charging/connected.webp'
@@ -73,6 +73,7 @@ function Welcome() {
 }
 
 type Phase = 'welcome' | 'movie' | 'complete'
+type Tap = { time: number; x: number; y: number }
 
 const seenKey = 'chargesense.introSeen'
 let seenInDocument = false
@@ -83,6 +84,9 @@ function initialPhase(): Phase {
       (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) {
     return 'complete'
   }
+  // A full homepage reload starts a new intro. Returning via the router does not.
+  const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+  if (navigation?.type === 'reload' && new URL(navigation.name).pathname === '/') return 'welcome'
   try {
     if (sessionStorage.getItem(seenKey)) return 'complete'
   } catch {
@@ -98,10 +102,21 @@ export default function ChargingIntro() {
   const [phase, setPhase] = useState<Phase>(initialPhase)
   const [source] = useState(() => matchMedia('(max-width: 760px)').matches ? mobile : desktop)
   const [playing, setPlaying] = useState(false)
-  const swipeStart = useRef<number | null>(null)
-  const lastTap = useRef<{ time: number; x: number; y: number } | null>(null)
+  const touchStart = useRef<Tap | null>(null)
+  const lastTap = useRef<Tap | null>(null)
+  const lastWheel = useRef(-Infinity)
+  const lastScroll = useRef(-Infinity)
   const showCopy = phase === 'complete'
   const finish = useCallback(() => setPhase('complete'), [])
+  const scrollForward = useCallback((time: number) => {
+    if (phase === 'welcome') {
+      setPhase('movie')
+    } else if (time - lastScroll.current <= 900) {
+      finish()
+    } else {
+      lastScroll.current = time
+    }
+  }, [phase, finish])
 
   useLayoutEffect(() => {
     // Count the first visit even if the visitor leaves before the movie ends.
@@ -118,7 +133,11 @@ export default function ChargingIntro() {
     const root = document.documentElement
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const onWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && event.deltaY > 0) setPhase('movie')
+      if (event.ctrlKey || event.deltaY <= Math.abs(event.deltaX)) return
+      // Treat the stream of wheel events from a single trackpad swipe as one scroll.
+      const gap = event.timeStamp - lastWheel.current
+      lastWheel.current = event.timeStamp
+      if (gap >= 120) scrollForward(event.timeStamp)
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
@@ -128,18 +147,25 @@ export default function ChargingIntro() {
       } else if (['ArrowDown', 'PageDown', ' '].includes(event.key)) {
         if (event.target instanceof HTMLElement && event.target.closest('button, input, textarea, select')) return
         event.preventDefault()
-        setPhase('movie')
+        if (!event.repeat) scrollForward(event.timeStamp)
       }
     }
     const onScroll = () => {
-      // Let anchor links and Tab reach content beyond the intro.
-      if (window.scrollY > 0) finish()
+      if (window.scrollY <= 0) return
+      // A reload can restore the old offset after the first layout. Only leave
+      // the intro for explicit navigation to an anchor or focus below the video.
+      if (location.hash === '#portals' || document.activeElement?.closest('.charge-track ~ *')) {
+        finish()
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
     }
     const onRestore = (event: PageTransitionEvent) => {
       if (event.persisted) finish()
     }
     // Lock before the first gesture so no frame exposes the following section.
     root.classList.add('charge-playing')
+    onScroll()
     window.addEventListener('wheel', onWheel, { passive: true })
     window.addEventListener('keydown', onKey)
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -153,7 +179,7 @@ export default function ChargingIntro() {
       window.removeEventListener('pageshow', onRestore)
       motion.removeEventListener('change', finish)
     }
-  }, [showCopy, finish])
+  }, [showCopy, finish, scrollForward])
 
   useEffect(() => {
     const movie = film.current
@@ -166,14 +192,31 @@ export default function ChargingIntro() {
     return () => document.removeEventListener('visibilitychange', play)
   }, [phase, finish])
 
-  function handleTap(event: MouseEvent<HTMLDivElement>) {
-    if (event.detail === 0) return
-    const { timeStamp: time, clientX: x, clientY: y } = event
+  function handleTouchStart(event: TouchEvent) {
+    const { clientX: x, clientY: y } = event.touches[0]
+    touchStart.current = event.touches.length === 1 ? { time: event.timeStamp, x, y } : null
+  }
+
+  function handleTouchMove(event: TouchEvent) {
+    const start = touchStart.current
+    if (!start) return
+    const dx = start.x - event.touches[0].clientX
+    const dy = start.y - event.touches[0].clientY
+    if (Math.hypot(dx, dy) < 12) return
+    touchStart.current = null
+    lastTap.current = null
+    if (dy > Math.abs(dx)) scrollForward(event.timeStamp)
+  }
+
+  function handleTouchEnd(event: TouchEvent) {
+    const start = touchStart.current
+    touchStart.current = null
+    if (!start || event.timeStamp - start.time > 350) return
     const last = lastTap.current
-    if (last && time - last.time < 400 && Math.hypot(x - last.x, y - last.y) < 40) {
+    if (last && start.time - last.time < 400 && Math.hypot(start.x - last.x, start.y - last.y) < 40) {
       finish()
     }
-    lastTap.current = { time, x, y }
+    lastTap.current = start
   }
 
   function updateFrame(movie: HTMLVideoElement) {
@@ -187,16 +230,10 @@ export default function ChargingIntro() {
   return (
     <section className="charge-track" data-phase={phase} aria-label="ChargeSense AI">
       <div ref={stage} className="charge-stage" data-reveal={showCopy}
-        onClick={showCopy ? undefined : handleTap}
-        onTouchStart={event => {
-          swipeStart.current = phase === 'welcome' && event.touches.length === 1 ? event.touches[0].clientY : null
-        }}
-        onTouchMove={event => {
-          if (swipeStart.current !== null && swipeStart.current - event.touches[0].clientY > 12) {
-            swipeStart.current = null
-            setPhase('movie')
-          }
-        }}>
+        onDoubleClick={showCopy ? undefined : finish}
+        onTouchStart={showCopy ? undefined : handleTouchStart}
+        onTouchMove={showCopy ? undefined : handleTouchMove}
+        onTouchEnd={showCopy ? undefined : handleTouchEnd}>
         <div className="charge-scene" aria-hidden="true">
           {phase === 'movie' && (
             <video ref={film} className="charge-film" muted playsInline disablePictureInPicture
@@ -213,6 +250,9 @@ export default function ChargingIntro() {
             Scroll to play <ChevronsDown size={24} />
           </button>
         </>}
+        {phase === 'movie' && (
+          <span className="charge-skip-hint">Double-tap or scroll twice to skip</span>
+        )}
         <div className="charge-content" inert={!showCopy}>
           <div className="charge-kicker"><i /> Indore · MPPKVVCL Smart Grid</div>
           <h1 ref={title} tabIndex={-1} className="font-space">

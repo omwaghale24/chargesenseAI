@@ -146,6 +146,19 @@ html.charge-playing {
 @keyframes charge-cue {
   50% { opacity: .42; }
 }
+.charge-skip-hint {
+  position: absolute;
+  inset-inline: 0;
+  bottom: max(4svh, calc(env(safe-area-inset-bottom) + 14px));
+  text-align: center;
+  font-size: clamp(11px, 1vw, 13px);
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: #d1fae5;
+  text-shadow: 0 1px 6px #03090f;
+  pointer-events: none;
+  animation: charge-cue 2s ease-in-out infinite;
+}
 .charge-content {
   margin-inline: var(--edge);
   max-width: 50vw;
