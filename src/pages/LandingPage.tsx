@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import {
   Zap, ChevronRight, Car, ArrowRight, MapPin, CheckCircle2, Newspaper,
-  BookOpen, Flame, IndianRupee, ArrowDown
+  BookOpen, IndianRupee, ArrowDown
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import ChargingIntro from '../components/ChargingIntro'
@@ -90,29 +90,7 @@ export default function LandingPage() {
 
       <ChargingIntro />
 
-      {/* 2. BREAKING EV NEWS TICKER */}
-      <div className="bg-emerald-50 border-b border-emerald-200/80 py-2.5 px-4 overflow-hidden">
-        <div className="max-w-7xl mx-auto flex items-center gap-3 text-xs">
-          <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-extrabold uppercase text-[10px] shrink-0 shadow-sm">
-            <Flame className="w-3 h-3 fill-white" /> EV FLASH
-          </span>
-          <div className="overflow-hidden whitespace-nowrap w-full">
-            <div className="inline-block animate-marquee text-slate-700 font-medium space-x-8">
-              <span>Tata Curvv EV crosses 15,000 unit deliveries across MP and India</span>
-              <span>•</span>
-              <span>Madhya Pradesh extends 100% Road Tax &amp; Registration waiver through 2028</span>
-              <span>•</span>
-              <span>Mahindra XEV 9e 79 kWh flagship test drives open in Indore</span>
-              <span>•</span>
-              <span>200 Smart Fast EV Plazas commissioned by Indore Smart City Development</span>
-              <span>•</span>
-              <span>Fleet V2G trial delivers ₹4,200/mo extra income per electric cab in MP</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 4. LATEST EV NEWS TICKER & FEATURED STORIES */}
+      {/* Latest EV news and featured stories */}
       <section className="py-16 bg-slate-50/70 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
