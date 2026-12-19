@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IGridAlert extends Document {
+export interface IGridAlert {
   alertId: string;
   feederId: string;
   thresholdType: 'MANAGER_ALERT' | 'UPPER_SAFETY_LIMIT';
@@ -42,4 +42,4 @@ const GridAlertSchema = new Schema<IGridAlert>(
 
 GridAlertSchema.index({ feederId: 1, triggeredAt: -1 });
 
-export default mongoose.models.GridAlert || mongoose.model<IGridAlert>('GridAlert', GridAlertSchema);
+export default (mongoose.models.GridAlert as mongoose.Model<IGridAlert> | undefined) ?? mongoose.model<IGridAlert>('GridAlert', GridAlertSchema);

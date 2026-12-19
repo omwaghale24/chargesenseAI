@@ -1,3 +1,4 @@
+import { stationHour, stationDayStart, HOUR_MS } from '../_utils/stationTime.js';
 import connectToDatabase from '../_utils/db.js';
 import Feeder from '../_models/Feeder.js';
 import GridLoadReading from '../_models/GridLoadReading.js';
@@ -8,6 +9,8 @@ import { requireRole } from '../_utils/auth.js';
 import { getCsvHourlyBaseLoad, runPiLstmForecast } from '../_utils/modelAdapters.js';
 
 async function ensureDefaultFeeder() {
+  const existing = await Feeder.findOne({ feederId: 'FDR-IND-01' }).lean();
+  if (existing) return existing;
   return Feeder.findOneAndUpdate(
     { feederId: 'FDR-IND-01' },
     {
@@ -30,26 +33,25 @@ export default async function handler(req: any, res: any) {
 
   if (req.method === 'GET') {
     try {
-      const feeder: any = await ensureDefaultFeeder();
       const hourlyBase = getCsvHourlyBaseLoad();
 
       const now = new Date();
-      const startOfDay = new Date(now);
-      startOfDay.setHours(0, 0, 0, 0);
+      const startOfDay = stationDayStart(now);
       const endOfDay = new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000);
 
-      const todaysBookings = await Booking.find({
-        status: { $in: ['CONFIRMED', 'ACTIVE'] },
-        startTime: { $lt: endOfDay },
-        endTime: { $gt: startOfDay },
-      })
-        .select('startTime endTime chargerSpeedKw')
-        .lean();
+      const [feeder, todaysBookings] = await Promise.all([
+        ensureDefaultFeeder(),
+        Booking.find({
+          status: { $in: ['CONFIRMED', 'ACTIVE'] },
+          startTime: { $lt: endOfDay },
+          endTime: { $gt: startOfDay },
+        }).select('startTime endTime chargerSpeedKw -_id').lean(),
+      ]);
 
       const hourlyBookedKw = new Array<number>(24).fill(0);
       for (const b of todaysBookings as any[]) {
-        const sHour = Math.max(0, new Date(b.startTime).getHours());
-        const eHour = Math.min(23, new Date(b.endTime).getHours());
+        const sHour = Math.max(0, Math.floor((+b.startTime - +startOfDay) / HOUR_MS));
+        const eHour = Math.min(23, Math.ceil((+b.endTime - +startOfDay) / HOUR_MS) - 1);
         const kw = Number(b.chargerSpeedKw) || 50;
         for (let h = sHour; h <= eHour; h++) {
           hourlyBookedKw[h] += kw;
@@ -63,7 +65,7 @@ export default async function handler(req: any, res: any) {
         return [
           Math.sin(angle),
           Math.cos(angle),
-          now.getDay(),
+          new Date(+startOfDay + 12 * HOUR_MS).getUTCDay(),
           32 + Math.sin(angle - 1.5) * 6,
           45,
           hour >= 7 && hour <= 17 ? 0.65 : 0,
@@ -71,7 +73,7 @@ export default async function handler(req: any, res: any) {
         ];
       });
 
-      const currentHour = now.getHours();
+      const currentHour = stationHour(now);
       const currentForecast = runPiLstmForecast({
         sequence,
         bookedLoadKw: hourlyBookedKw[currentHour],

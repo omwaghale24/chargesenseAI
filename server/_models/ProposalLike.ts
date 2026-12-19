@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IProposalLike extends Document {
+export interface IProposalLike {
   proposalId: string;
   userId: string;
   createdAt: Date;
@@ -18,5 +18,5 @@ const ProposalLikeSchema = new Schema<IProposalLike>(
 // Prevent duplicate likes per user per proposal
 ProposalLikeSchema.index({ proposalId: 1, userId: 1 }, { unique: true });
 
-export default mongoose.models.ProposalLike ||
+export default (mongoose.models.ProposalLike as mongoose.Model<IProposalLike> | undefined) ??
   mongoose.model<IProposalLike>('ProposalLike', ProposalLikeSchema);

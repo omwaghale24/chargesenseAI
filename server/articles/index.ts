@@ -1,8 +1,8 @@
 import connectToDatabase from '../_utils/db.js';
-import Article from '../_models/Article.js';
+import Article, { type IArticle } from '../_models/Article.js';
 import { requireRole } from '../_utils/auth.js';
 
-const INITIAL_ARTICLES = [
+const INITIAL_ARTICLES: Omit<IArticle, 'publishedAt'>[] = [
   {
     slug: 'indore-grid-smart-charging-corridor-2026',
     title: 'MPPKVVCL Expands Smart Feeder Monitoring Across Indore EV Corridors',
@@ -54,11 +54,6 @@ export default async function handler(req: any, res: any) {
 
   if (req.method === 'GET') {
     try {
-      const count = await Article.countDocuments({});
-      if (count === 0) {
-        await Article.insertMany(INITIAL_ARTICLES);
-      }
-
       const { category, limit: rawLimit } = req.query ?? {};
       const query: Record<string, any> = { status: 'PUBLISHED' };
       if (category === 'EV_NEWS' || category === 'EV_GUIDE') {
@@ -66,11 +61,19 @@ export default async function handler(req: any, res: any) {
       }
 
       const limit = Math.min(Math.max(Number(rawLimit) || 20, 1), 100);
-      const articles = await Article.find(query)
+      const list = () => Article.find(query)
         .sort({ publishedAt: -1 })
         .limit(limit)
         .lean();
 
+      let articles = await list();
+      if (!articles.length && !await Article.exists({})) {
+        await Article.bulkWrite(INITIAL_ARTICLES.map(article => ({
+          updateOne: { filter: { slug: article.slug }, update: { $setOnInsert: article }, upsert: true },
+        })));
+        articles = await list();
+      }
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
       return res.status(200).json(articles);
     } catch {
       return res.status(500).json({ message: 'Error fetching articles' });

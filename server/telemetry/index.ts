@@ -14,11 +14,11 @@ export default async function handler(req: any, res: any) {
     try {
       const { modelType, limit } = req.query;
       const filter = modelType ? { modelType } : {};
-      const maxResults = Math.min(Number(limit) || 100, 500);
+      const maxResults = Math.max(1, Math.min(Math.trunc(Number(limit)) || 100, 500));
 
       const logs = await PredictionTelemetry.find(filter)
         .sort({ timestamp: -1 })
-        .limit(maxResults);
+        .limit(maxResults).lean();
 
       return res.status(200).json({
         success: true,

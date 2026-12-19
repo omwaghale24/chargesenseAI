@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IManagerLogin extends Document {
+export interface IManagerLogin {
   username: string;
   role: 'station_manager' | 'MANAGER' | 'ADMIN';
   authMethod: 'CREDENTIALS' | 'SESSION';
@@ -20,4 +20,6 @@ const ManagerLoginSchema = new Schema<IManagerLogin>({
   timestamp: { type: Date, default: Date.now },
 });
 
-export default mongoose.models.ManagerLogin || mongoose.model<IManagerLogin>('ManagerLogin', ManagerLoginSchema);
+ManagerLoginSchema.index({ timestamp: -1 });
+
+export default (mongoose.models.ManagerLogin as mongoose.Model<IManagerLogin> | undefined) ?? mongoose.model<IManagerLogin>('ManagerLogin', ManagerLoginSchema);

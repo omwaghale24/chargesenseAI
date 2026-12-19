@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { pollVisible } from '../lib/poll'
+import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MOCK_DB } from '../data/mock-db'
 import gnnStations from '../data/gnn_siting_results.json'
@@ -9,7 +10,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import QRCode from 'qrcode'
-import { downloadBookingReceiptPdf, ReceiptData } from '../lib/pdf-receipt'
+import type { ReceiptData } from '../lib/pdf-receipt'
 import { Link, useSearchParams } from 'react-router-dom'
 import { createBooking, getRegisteredBookingStations, getStationById, getBookingStatus, getChargersForStation, getDynamicTariffs, getBookedSlotIntervals, completeDemoPayment } from '../services/apiService'
 
@@ -104,7 +105,8 @@ export default function SlotBooking() {
   const [calcBatteryInput, setCalcBatteryInput] = useState<string>('40.5')
   const [calcBeforePct, setCalcBeforePct] = useState<string>('20')
   const [calcAfterPct, setCalcAfterPct] = useState<string>('80')
-  const [rlRatePerKwh, setRlRatePerKwh] = useState<number>(11.0)
+  const [tariffRates, setTariffRates] = useState<Record<number, number>>({})
+  const [holding, setHolding] = useState(false)
   const [calcResult, setCalcResult] = useState<{
     energyKwh: number
     ratePerKwh: number
@@ -137,10 +139,20 @@ export default function SlotBooking() {
   } | null>(null)
   const [nowTick, setNowTick] = useState<number>(() => Date.now())
 
+  const countdown = confirmedBooking?.status === 'CONFIRMED'
   useEffect(() => {
-    const t = setInterval(() => setNowTick(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [])
+    const stop = pollVisible(async () => setNowTick(Date.now()), countdown ? 1000 : 15000)
+    return stop
+  }, [countdown])
+
+  useEffect(() => {
+    if (!pendingBooking || payingDemo) return
+    const timer = window.setTimeout(() => {
+      setPendingBooking(null)
+      setBookingError('The hold expired. Please choose a new time.')
+    }, Math.max(0, pendingBooking.holdExpiresAt.getTime() - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [pendingBooking, payingDemo])
 
   // Poll the active reservation so the OTP cannot remain visible after session completion.
   useEffect(() => {
@@ -158,10 +170,8 @@ export default function SlotBooking() {
         }
       } catch { /* retry while the booking remains visible */ }
     }
-    void checkStatus()
-    const timer = window.setInterval(checkStatus, 3000)
-    window.addEventListener('focus', checkStatus)
-    return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', checkStatus) }
+    const stop = pollVisible(checkStatus, 3000)
+    return () => { active = false; stop() }
   }, [confirmedBooking?.bookingId])
 
   useEffect(() => {
@@ -174,11 +184,24 @@ export default function SlotBooking() {
     const refresh = () => getBookedSlotIntervals(selectedStation.id, undefined, selectedDate)
       .then(rows => { if (active) setBookedIntervals(rows) })
       .catch(() => {})
-    void refresh()
-    const timer = window.setInterval(refresh, 10000)
-    return () => { active = false; window.clearInterval(timer) }
+    const stop = pollVisible(refresh, 10000)
+    return () => { active = false; stop() }
   }, [selectedStation?.id, selectedStation?.isRegistered, selectedDate, pendingBooking, confirmedBooking])
 
+  const slotByCharger = useMemo(() => {
+    const byPort = new Map<string, Map<number, any>>()
+    const midnight = new Date(`${selectedDate}T00:00:00+05:30`).getTime()
+    for (const interval of bookedIntervals) {
+      const first = Math.max(0, Math.floor((Date.parse(interval.startTime) - midnight) / 3600000))
+      const end = Math.min(24, Math.ceil((Date.parse(interval.endTime) - midnight) / 3600000))
+      const id = interval.chargerId || '*'
+      const hours = byPort.get(id) ?? new Map()
+      for (let h = first; h < end; h++) if (!hours.has(h)) hours.set(h, interval)
+      byPort.set(id, hours)
+    }
+    return byPort
+  }, [selectedDate, bookedIntervals])
+  const midnightMs = Date.parse(`${selectedDate}T00:00:00+05:30`)
   const openTime = selectedStation?.openingTime || '06:00'
   const closeTime = selectedStation?.closingTime || '23:00'
   const startDateObj = new Date(`${selectedDate}T${startTimeStr}:00+05:30`)
@@ -209,20 +232,17 @@ export default function SlotBooking() {
   useEffect(() => {
     if (!selectedStation?.id) return
     let active = true
-    setRlRatePerKwh(11)
+    setTariffRates({})
     getDynamicTariffs(selectedStation.id)
-      .then((res) => {
-        if (active && res?.schedule && Array.isArray(res.schedule)) {
-          const currentHour = Number(startTimeStr.split(':')[0])
-          const row = res.schedule.find((r: any) => r.hour === currentHour) || res.schedule[0]
-          if (row?.recommendedPricePerKwh != null) {
-            setRlRatePerKwh(Number(row.recommendedPricePerKwh))
-          }
+      .then(res => {
+        if (active && Array.isArray(res?.schedule)) {
+          setTariffRates(Object.fromEntries(res.schedule.map((r: any) => [r.hour, Number(r.recommendedPricePerKwh)])))
         }
       })
       .catch(() => {})
     return () => { active = false }
-  }, [selectedStation?.id, startTimeStr])
+  }, [selectedStation?.id])
+  const rlRatePerKwh = tariffRates[Number(startTimeStr.split(':')[0])] ?? 11
 
   const handleCalculateChargeCost = (e: React.FormEvent) => {
     e.preventDefault()
@@ -244,14 +264,24 @@ export default function SlotBooking() {
 
   useEffect(() => {
     let active = true
+    const known = requestedStationId ? stations.find(s => s.id === requestedStationId) : stations.find(s => s.isRegistered)
+    if (known) {
+      setSelectedStation(known)
+      setStationError('')
+      setStationLoading(false)
+      return
+    }
     setStationLoading(true)
     setStationError('')
     setSelectedStation(null)
     setChargers([])
     setSelectedChargerId('')
     const rank = new Map(gnnStations.map((station, index) => [station.ward_name, index]))
-    Promise.all([getRegisteredBookingStations(), requestedStationId ? getStationById(requestedStationId) : Promise.resolve(null)])
-      .then(([rows, requested]) => {
+    getRegisteredBookingStations()
+      .then(async rows => {
+        const requested = requestedStationId
+          ? rows.find(s => s.id === requestedStationId) ?? await getStationById(requestedStationId)
+          : null
         if (!active) return
         const sorted = [...rows].sort((a, b) => (rank.get(a.name) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.name) ?? Number.MAX_SAFE_INTEGER))
         setStations(requested && !sorted.some(s => s.id === requested.id) ? [requested, ...sorted] : sorted)
@@ -460,6 +490,7 @@ export default function SlotBooking() {
     if (!activeReceiptData) return
     setIsDownloadingPdf(true)
     try {
+      const { downloadBookingReceiptPdf } = await import('../lib/pdf-receipt')
       await downloadBookingReceiptPdf(activeReceiptData)
     } catch (e) {
       console.error(e)
@@ -520,6 +551,7 @@ export default function SlotBooking() {
             
             <div className="flex flex-wrap items-center gap-2">
               <select
+                disabled={holding || payingDemo}
                 value={selectedStation.id}
                 onChange={e => {
                   setSearchParams({ stationId: e.target.value })
@@ -642,18 +674,8 @@ export default function SlotBooking() {
                           </button>
 
                           {scheduleHours.map((h) => {
-                            const sIso = `${selectedDate}T${String(h).padStart(2, '0')}:00:00`
-                            const eIso = `${selectedDate}T${String(h + 1).padStart(2, '0')}:00:00`
-                            const cellStart = new Date(`${sIso}+05:30`).getTime()
-                            const cellEnd = new Date(`${eIso}+05:30`).getTime()
-                            const isPast = cellEnd <= nowTick
-
-                            const match = bookedIntervals.find((b: any) => {
-                              if (b.chargerId && b.chargerId !== ch.chargerId) return false
-                              const bStart = new Date(b.startTime).getTime()
-                              const bEnd = new Date(b.endTime).getTime()
-                              return bStart < cellEnd && bEnd > cellStart
-                            })
+                            const isPast = midnightMs + (h + 1) * 3600000 <= nowTick
+                            const match = slotByCharger.get(ch.chargerId)?.get(h) ?? slotByCharger.get('*')?.get(h)
 
                             const isPending = match?.status === 'PENDING'
                             const isConfirmed = match && match.status !== 'PENDING'
@@ -665,7 +687,7 @@ export default function SlotBooking() {
                               !overlapsExisting
 
                             const disabled = isMaint || isPast || Boolean(match)
-                            const slotRate = Math.max(selectedStation?.minPricePerKwh ?? 10, rlRatePerKwh)
+                            const slotRate = Math.max(selectedStation?.minPricePerKwh ?? 10, tariffRates[h] ?? 11)
 
                             return (
                               <button
@@ -781,7 +803,7 @@ export default function SlotBooking() {
 
                 <button
                   type="button"
-                  disabled={!selectedChargerId || !withinStationHours || isPastWindow || overlapsExisting || Boolean(pendingBooking)}
+                  disabled={holding || !selectedChargerId || !withinStationHours || isPastWindow || overlapsExisting || Boolean(pendingBooking)}
                   onClick={async () => {
                     setBookingError(null)
                     const chargerObj = chargers.find((c: any) => c.chargerId === selectedChargerId)
@@ -789,6 +811,7 @@ export default function SlotBooking() {
                     const lockedRate = Math.max(selectedStation.minPricePerKwh ?? 10, rlRatePerKwh)
                     const estEnergy = Math.max(1, Math.round(powerKw * (durationMinutes / 60) * 100) / 100)
                     const bookingId = `CSAI-${Date.now()}`
+                    setHolding(true)
                     const res = await createBooking({
                       bookingId,
                       userId: user?.id || 'usr_driver_01',
@@ -811,7 +834,7 @@ export default function SlotBooking() {
                       vehicleModel: user?.vehicleModel || selectedVehicle.name,
                       chargerSpeedKw: powerKw,
                       holdPending: true,
-                    })
+                    }).finally(() => setHolding(false))
                     if (!res.success) {
                       setBookingError(res.error || 'Time window could not be held.')
                       return

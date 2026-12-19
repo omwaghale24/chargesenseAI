@@ -1,4 +1,4 @@
-// @ts-nocheck
+import { useStationSearch } from '../services/useStationSearch'
 import { useState, useMemo, useEffect } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet'
 import { motion } from 'framer-motion'
@@ -12,7 +12,7 @@ import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { MOCK_DB } from '../data/mock-db'
 import { useAuth, INDORE_LANDMARKS, UserLocation } from '../context/AuthContext'
-import { getStations } from '../services/apiService'
+
 
 // Fix leaflet default icon
 try {
@@ -63,39 +63,27 @@ function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
 
 function MapViewCenterer({ center }: { center: [number, number] }) {
   const map = useMap()
+  const [lat, lng] = center
   useEffect(() => {
-    map.flyTo(center, 13, { duration: 1.2 })
-  }, [center, map])
+    map.flyTo([lat, lng], 13, { duration: 1.2 })
+  }, [lat, lng, map])
   return null
 }
 
 export default function UserNearestStations() {
   const { userLocation, setUserLocation, user } = useAuth()
-  const { stations: fallbackStations, pincodes, hotspots } = MOCK_DB
+  const { pincodes, hotspots } = MOCK_DB
   const navigate = useNavigate()
 
-  const [dbStations, setDbStations] = useState<any[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [filterType, setFilterType] = useState<'all' | 'fast' | 'available'>('all')
   const [locating, setLocating] = useState(false)
   const [gpsError, setGpsError] = useState<string | null>(null)
   const [selectedStation, setSelectedStation] = useState<any | null>(null)
 
-  useEffect(() => {
-    let active = true;
-    getStations({
-      lat: userLocation.lat,
-      lng: userLocation.lng,
-      radiusKm: 100,
-      q: searchQuery.trim() || undefined,
-      limit: 250,
-    }).then((rows) => {
-      if (active && Array.isArray(rows)) {
-        setDbStations(rows);
-      }
-    });
-    return () => { active = false; };
-  }, [userLocation.lat, userLocation.lng, searchQuery]);
+  const [dbStations] = useStationSearch({
+    lat: userLocation.lat, lng: userLocation.lng, radiusKm: 100, q: searchQuery, limit: 250,
+  })
 
   const [layers, setLayers] = useState({
     stations: true,
@@ -132,8 +120,7 @@ export default function UserNearestStations() {
   }
 
   const stationsWithDistance = useMemo(() => {
-    const sourceList = dbStations.length > 0 ? dbStations : fallbackStations;
-    return sourceList
+    return dbStations
       .filter((s) => (s.latitude ?? s.lat) != null && (s.longitude ?? s.lng) != null)
       .map(s => {
         const sLat = s.latitude ?? s.lat;
@@ -171,7 +158,7 @@ export default function UserNearestStations() {
         if (aReg !== bReg) return bReg - aReg;
         return a.distanceKm - b.distanceKm;
       })
-  }, [dbStations, fallbackStations, pincodes, userLocation])
+  }, [dbStations, pincodes, userLocation])
 
   const filteredStations = useMemo(() => {
     return stationsWithDistance.filter(s => {

@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IGnnRecommendation extends Document {
+export interface IGnnRecommendation {
   recommendationId: string;
   locationName: string;
   ward: string;
@@ -42,5 +42,5 @@ const GnnRecommendationSchema = new Schema<IGnnRecommendation>(
   { timestamps: true, collection: 'gnn_recommendations' }
 );
 
-export default mongoose.models.GnnRecommendation ||
+export default (mongoose.models.GnnRecommendation as mongoose.Model<IGnnRecommendation> | undefined) ??
   mongoose.model<IGnnRecommendation>('GnnRecommendation', GnnRecommendationSchema);

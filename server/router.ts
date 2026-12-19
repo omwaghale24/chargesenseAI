@@ -49,6 +49,8 @@ const handlers: Record<string, ApiHandler> = {
 };
 
 export async function dispatchApi(path: string, req: any, res: any) {
+  // Only public reference endpoints explicitly opt into CDN caching.
+  res.setHeader('Cache-Control', 'private, no-store');
   const handler = Object.hasOwn(handlers, path) ? handlers[path] : null;
   if (!handler) return res.status(404).json({ message: 'API endpoint not found' });
   try {

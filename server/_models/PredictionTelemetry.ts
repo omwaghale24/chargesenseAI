@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IPredictionTelemetry extends Document {
+export interface IPredictionTelemetry {
   modelType: 'PINN_FORECAST' | 'RL_DQN_TARIFF' | 'GNN_SITING' | 'FEEDER_TELEMETRY' | 'V2G_ARBITRAGE';
   timestamp: Date;
   dateStr: string;
@@ -77,4 +77,6 @@ const PredictionTelemetrySchema = new Schema<IPredictionTelemetry>({
   createdAt: { type: Date, default: Date.now },
 });
 
-export default mongoose.models.PredictionTelemetry || mongoose.model<IPredictionTelemetry>('PredictionTelemetry', PredictionTelemetrySchema);
+PredictionTelemetrySchema.index({ modelType: 1, timestamp: -1 });
+
+export default (mongoose.models.PredictionTelemetry as mongoose.Model<IPredictionTelemetry> | undefined) ?? mongoose.model<IPredictionTelemetry>('PredictionTelemetry', PredictionTelemetrySchema);

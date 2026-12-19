@@ -7,7 +7,10 @@ import { useAuth } from '../context/AuthContext'
 
 export default function GridAnalytics() {
   const { pincodes, stations } = MOCK_DB
-  const { user, role, managedStations } = useAuth()
+  const { user, role } = useAuth()
+  const managedStations = role === 'station_manager'
+    ? stations.filter(s => user?.managedStationIds?.includes(s.id))
+    : stations
   const isManager = role === 'station_manager'
 
   // Filter pincodes and stations strictly to manager's owned hubs

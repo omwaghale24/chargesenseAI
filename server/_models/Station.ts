@@ -1,11 +1,11 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
 export interface IStationLocation {
   type: 'Point';
   coordinates: [number, number]; // [longitude, latitude]
 }
 
-export interface IStation extends Document {
+export interface IStation {
   id: string;
   sourceKey?: string;
   name: string;
@@ -99,4 +99,7 @@ StationSchema.index({ location: '2dsphere' }, { sparse: true });
 StationSchema.index({ isRegistered: 1, city: 1, state: 1 });
 StationSchema.index({ name: 'text', city: 'text', state: 'text', address: 'text' });
 
-export default mongoose.models.Station || mongoose.model<IStation>('Station', StationSchema);
+StationSchema.index({ hasValidCoordinates: 1, name: 1 });
+StationSchema.index({ isRegistered: 1, hasValidCoordinates: 1, name: 1 });
+
+export default (mongoose.models.Station as mongoose.Model<IStation> | undefined) ?? mongoose.model<IStation>('Station', StationSchema);

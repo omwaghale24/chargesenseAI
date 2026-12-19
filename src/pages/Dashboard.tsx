@@ -1,3 +1,4 @@
+import { pollVisible } from '../lib/poll'
 import { useState, useEffect } from 'react'
 import { MOCK_DB } from '../data/mock-db'
 import { 
@@ -45,9 +46,8 @@ export default function Dashboard() {
         if (active) setLoadingStations(false)
       }
     }
-    void refresh()
-    const timer = window.setInterval(refresh, 15000)
-    return () => { active = false; window.clearInterval(timer) }
+    const stop = pollVisible(refresh, 15000)
+    return () => { active = false; stop() }
   }, [isManager, user?.id])
   const activeStations = isManager ? managedStations : stations.map(s => ({ ...s, pincode: pincodes.find(p => p.id === s.pincodeId)?.pincode, reservedEnergyKwh: 0, status: 'ONLINE' }))
 

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -7,7 +7,7 @@ import {
 import {
   FlaskConical, Cpu, ShieldCheck, AlertTriangle, CheckCircle2, Building2
 } from 'lucide-react'
-import { runPILSTMInference } from '../services/pinnInference'
+import { useForecast } from '../services/useForecast'
 import { useAuth } from '../context/AuthContext'
 
 export default function PINNForecast() {
@@ -21,42 +21,13 @@ export default function PINNForecast() {
   const [liveEvs, setLiveEvs] = useState<number>(850)
   const [liveHour, setLiveHour] = useState<number>(18)
 
-  // The PI-LSTM predicts from a 24-hour sequence, matching its training window.
-  const liveInference = useMemo(() => {
-    const sequence = Array.from({ length: 24 }, (_, i) => {
-      const hour = (liveHour - 23 + i + 24 * 7) % 24
-      return [Math.sin(2 * Math.PI * hour / 24), Math.cos(2 * Math.PI * hour / 24), 4, liveTemp, 65, hour >= 6 && hour <= 18 ? 0.45 : 0, liveEvs]
-    })
-    return runPILSTMInference(sequence)
-  }, [liveHour, liveTemp, liveEvs])
+  const { live: liveInference, hourly: hourlyData, failed } = useForecast(scenario, liveHour, liveTemp, liveEvs)
 
-  // 24-hour forecast using the imported PI-LSTM model
-  const hourlyData = useMemo(() => {
-    return Array.from({ length: 24 }, (_, h) => {
-      const sequence = Array.from({ length: 24 }, (_, i) => {
-        const sequenceHour = (h - 23 + i + 24 * 7) % 24
-        const hourAngle = (sequenceHour - 8) / 12 * Math.PI
-        const sequenceTemp = scenario === 'heatwave' ? 36 + 8 * Math.sin(hourAngle) : scenario === 'monsoon' ? 22 + 3 * Math.sin(hourAngle) : 28 + 6 * Math.sin(hourAngle)
-        const sequenceHumidity = scenario === 'heatwave' ? 25 : scenario === 'monsoon' ? 88 : 45 - 10 * Math.sin(hourAngle)
-        const sequenceSolar = sequenceHour >= 6 && sequenceHour <= 18 ? Math.max(0, Math.sin((sequenceHour - 6) / 12 * Math.PI) * (scenario === 'monsoon' ? 0.35 : 0.95)) : 0
-        const sequenceEv = [120, 90, 70, 60, 80, 160, 380, 650, 780, 820, 800, 750, 730, 720, 760, 840, 920, 980, 940, 810, 620, 480, 320, 210][sequenceHour]
-        return [Math.sin(2 * Math.PI * sequenceHour / 24), Math.cos(2 * Math.PI * sequenceHour / 24), 4, sequenceTemp, sequenceHumidity, sequenceSolar, sequenceEv]
-      })
-      const inf = runPILSTMInference(sequence)
-      return {
-        hour: `${h.toString().padStart(2, '0')}:00`,
-        hourNum: h,
-        rawForecast: inf.rawPredictedDemandKw,
-        forecast: inf.predictedDemandKw,
-        thermalLimit: inf.thermalLimitKw,
-        headroomRemaining: inf.headroomRemainingKw,
-        isTripRisk: inf.isThermalTripRisk
-      }
-    })
-  }, [scenario])
-
-  // Automatically sync 24h numerical predictions to MongoDB Atlas for next-day model retraining
-  useState(() => {
+  // Send the initial daily forecast once, never from a render or slider update.
+  const logged = useRef(false)
+  useEffect(() => {
+    if (!hourlyData.length || logged.current) return
+    logged.current = true
     import('../services/apiService').then(({ logPredictionTelemetryToDb }) => {
       const records = hourlyData.map(d => ({
         modelType: 'PINN_FORECAST' as const,
@@ -71,7 +42,10 @@ export default function PINNForecast() {
       }));
       logPredictionTelemetryToDb(records);
     });
-  })
+  }, [hourlyData])
+
+  if (failed) return <p role="alert">Forecast unavailable. Reload to retry.</p>
+  if (!liveInference) return <p role="status">Computing the 24-hour forecast…</p>
 
   const averageForecast = Math.round(hourlyData.reduce((sum, row) => sum + row.forecast, 0) / hourlyData.length)
   const maxUnclampedForecast = Math.round(Math.max(...hourlyData.map(row => row.rawForecast)))

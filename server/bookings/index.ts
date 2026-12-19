@@ -1,3 +1,4 @@
+import { stationHour } from '../_utils/stationTime.js';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import connectToDatabase from '../_utils/db.js';
@@ -19,8 +20,6 @@ export default async function handler(req: any, res: any) {
 
   if (req.method === 'GET') {
     try {
-      await expireNoShowBookings();
-      const authUser = await verifyRequestAuth(req);
       const { bookingId, userId, stationId, chargerId, date, status, availabilityOnly } = req.query ?? {};
       const query: Record<string, any> = {};
 
@@ -29,12 +28,15 @@ export default async function handler(req: any, res: any) {
         if (chargerId) query.chargerId = String(chargerId);
         if (date) query.date = String(date);
         query.status = { $in: ['PENDING', 'CONFIRMED', 'ACTIVE'] };
+        // Availability polling is read-only. An expired unpaid hold must not block the next driver.
+        query.$or = [{ status: 'ACTIVE' }, { otpConsumed: true }, { otpExpiresAt: null }, { otpExpiresAt: { $gte: new Date() } }];
         const slots = await Booking.find(query)
           .select('bookingId stationId chargerId startTime endTime status')
           .lean();
         return res.status(200).json(slots);
       }
 
+      const authUser = await verifyRequestAuth(req);
       if (!authUser) return res.status(401).json({ message: 'Sign in to view bookings' });
       if (authUser.role !== 'station_manager') {
         query.userId = authUser.clerkId || authUser.userId;
@@ -49,11 +51,22 @@ export default async function handler(req: any, res: any) {
       if (chargerId) query.chargerId = String(chargerId);
       if (status) query.status = String(status);
 
-      const bookings = await Booking.find(query)
-        .select('-otpHash -otp')
+      const statusOnly = Boolean(bookingId) && req.query?.statusOnly === 'true';
+      const list = () => Booking.find(query)
+        .select(statusOnly ? 'bookingId status otpExpiresAt otpConsumed' : '-otpHash -otp')
         .sort({ createdAt: -1 })
-        .limit(200)
+        .limit(statusOnly ? 1 : 200)
         .lean();
+      let bookings = await list();
+      const now = Date.now();
+      const expiredIds = bookings.filter((b: any) =>
+        (b.status === 'PENDING' || b.status === 'CONFIRMED') && !b.otpConsumed && b.otpExpiresAt && +b.otpExpiresAt < now
+      ).map((b: any) => b._id);
+      if (expiredIds.length) {
+        await expireNoShowBookings({ _id: { $in: expiredIds } });
+        bookings = await list();
+      }
+      if (statusOnly) return res.status(200).json(bookings.map(({ bookingId, status }) => ({ bookingId, status })));
       const enriched = bookings.map((b: any) =>
         b.status === 'ACTIVE' && b.sessionStatus === 'CHARGING'
           ? { ...b, liveMeter: computeSimulatedMeter(b) }
@@ -197,7 +210,7 @@ export default async function handler(req: any, res: any) {
           }
         }
 
-        const slotHour = startTime.getHours();
+        const slotHour = stationHour(startTime);
         const latestTariff: any = await TariffRecord.findOne({
           targetId: stationId,
           hour: slotHour,
@@ -320,6 +333,10 @@ export default async function handler(req: any, res: any) {
       if (action === 'COMPLETE_DEMO_PAYMENT') {
         if (booking.status !== 'PENDING') {
           return res.status(409).json({ message: 'Only pending bookings can complete demo payment' });
+        }
+        if (booking.otpExpiresAt && +booking.otpExpiresAt < Date.now()) {
+          await expireNoShowBookings({ _id: booking._id });
+          return res.status(410).json({ message: 'The booking hold expired. Please select another time.' });
         }
         const plainOtp = String(crypto.randomInt(1000, 10000));
         const bId = booking.bookingId || String(booking._id);

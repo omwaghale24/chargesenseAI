@@ -4,7 +4,7 @@
  * 60 demand hotspots concentrated near IT corridors, malls, highway bypasses, and industrial zones.
  */
 
-import { faker } from '@faker-js/faker'
+import { simpleFaker as faker } from '@faker-js/faker'
 
 faker.seed(42)
 

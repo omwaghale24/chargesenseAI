@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { pollVisible } from '../lib/poll'
+import { useState, useEffect, useRef } from 'react';
 import { CheckCircle2, ShieldCheck, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import {
-  getBookings,
   getChargersForStation,
   getChargingSessions,
   getManagedStationMetrics,
@@ -14,8 +14,9 @@ import {
 
 export default function SlotBookingVerification() {
   const { user } = useAuth();
-  const [dbBookings, setDbBookings] = useState<any[]>([]);
   const [sessions, setSessions] = useState<any[]>([]);
+  const dbBookings = sessions;
+  const requestId = useRef(0);
   const [otpDigits, setOtpDigits] = useState<Record<string, string[]>>({});
   const [sessionMsg, setSessionMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [registeredStations, setRegisteredStations] = useState<any[]>([]);
@@ -32,43 +33,46 @@ export default function SlotBookingVerification() {
       return hubId ? r.stationId === hubId : true;
     });
 
+  useEffect(() => {
+    let active = true;
+    getManagedStationMetrics().then(stations => {
+      if (!active) return;
+      setRegisteredStations(stations);
+      setSelectedHubId(prev => stations.some(s => s.id === prev) ? prev : stations[0]?.id || '');
+    }).catch(() => {
+      if (active) setSessionMsg({ type: 'err', text: 'Unable to load managed stations.' });
+    });
+    return () => { active = false; };
+  }, [user?.id]);
+
   const loadLiveOps = async () => {
-    const [bks, sts, sess] = await Promise.all([
-      getBookings(),
-      getManagedStationMetrics(),
-      getChargingSessions().catch(() => []),
-    ]);
-    let targetHub = selectedHubId;
-    if (Array.isArray(sts) && sts.length > 0) {
-      setRegisteredStations(sts);
-      if (!targetHub || !sts.some(s => s.id === targetHub)) {
-        targetHub = sts.find(s => s.id === user?.managedStationIds?.[0])?.id || sts[0].id;
-        setSelectedHubId(targetHub);
-      }
+    if (!selectedHubId) return;
+    const id = ++requestId.current;
+    try {
+      const rows = await getChargingSessions(selectedHubId);
+      if (id === requestId.current) setSessions(filterRealStationRows(rows, selectedHubId));
+    } catch {
+      if (id === requestId.current) setSessionMsg({ type: 'err', text: 'Unable to load charging operations.' });
     }
-    if (Array.isArray(bks)) setDbBookings(filterRealStationRows(bks, targetHub));
-    if (Array.isArray(sess)) setSessions(filterRealStationRows(sess, targetHub));
   };
 
   useEffect(() => {
-    loadLiveOps().catch(() => setSessionMsg({ type: 'err', text: 'Unable to load charging operations.' }));
-    const timer = setInterval(() => {
-      getChargingSessions()
-        .then((sess) => {
-          if (Array.isArray(sess)) setSessions(filterRealStationRows(sess, selectedHubId));
-        })
-        .catch(() => {});
-    }, 5000);
-    return () => clearInterval(timer);
+    setSessions([]);
+    if (!selectedHubId) return;
+    const stop = pollVisible(loadLiveOps, 5000);
+    return () => { requestId.current++; stop(); };
   }, [selectedHubId]);
 
   useEffect(() => {
+    setChargers([]);
     if (!selectedHubId) return;
+    let active = true;
     const nowIso = new Date().toISOString();
     const nextIso = new Date(Date.now() + 3600000).toISOString();
     getChargersForStation(selectedHubId, nowIso, nextIso)
-      .then((list) => setChargers(list))
-      .catch(() => setChargers([]));
+      .then(list => { if (active) setChargers(list); })
+      .catch(() => { if (active) setChargers([]); });
+    return () => { active = false; };
   }, [selectedHubId]);
 
   const handleOtpDigitChange = (bookingId: string, idx: number, val: string) => {

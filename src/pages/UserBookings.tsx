@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { pollVisible } from '../lib/poll'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
   Calendar, Clock, Zap, MapPin, QrCode, CheckCircle2, 
@@ -8,7 +9,7 @@ import {
 import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { useAuth } from '../context/AuthContext'
-import { downloadBookingReceiptPdf, ReceiptData } from '../lib/pdf-receipt'
+import type { ReceiptData } from '../lib/pdf-receipt'
 import { getBookings, getDriverProfile, getInvoicesFromDb, getStationById, updateBookingStatus } from '../services/apiService'
 
 interface BookingPass {
@@ -55,14 +56,18 @@ export default function UserBookings() {
   const [bookings, setBookings] = useState<BookingPass[]>([])
   const [selectedPass, setSelectedPass] = useState<BookingPass | null>(null)
 
+  const requestId = useRef(0)
   const loadAllBookings = async () => {
+    const id = ++requestId.current
     try {
       const [remote, invoices] = await Promise.all([getBookings(user?.id), getInvoicesFromDb()])
+      if (id !== requestId.current) return
+      const invoiceById = new Map<string, any>(invoices.map((inv: any) => [inv.bookingId, inv]))
       let cached: any[] = []
       try { cached = JSON.parse(localStorage.getItem('chargesense_user_bookings') || '[]') } catch { /* optional OTP cache */ }
       const normalized: BookingPass[] = remote.map((b: any) => {
         const id = b.bookingId || b.id || String(b._id)
-        const invoice = invoices.find((inv: any) => inv.bookingId === id)
+        const invoice = invoiceById.get(id)
         const local = cached.find(c => (c.bookingId || c.id) === id && c.userId === b.userId)
         const otp = b.status === 'CONFIRMED' && !b.otpConsumed && (!b.otpExpiresAt || new Date(b.otpExpiresAt).getTime() > Date.now()) ? (local?.otp || '') : ''
         return {
@@ -82,12 +87,16 @@ export default function UserBookings() {
       })
       setBookings(normalized)
       setDbInvoices(invoices)
-      setSelectedPass(prev => normalized.find(b => b.id === prev?.id) || normalized[0] || null)
+      setSelectedPass(prev => {
+        const next = normalized.find(b => b.id === prev?.id) || normalized[0] || null
+        // Keep the QR code intact when a poll returned the same pass.
+        return JSON.stringify(prev) === JSON.stringify(next) ? prev : next
+      })
       setBookingError('')
     } catch {
-      setBookingError('Unable to load your bookings. Please retry.')
+      if (id === requestId.current) setBookingError('Unable to load your bookings. Please retry.')
     } finally {
-      setIsLoadingBookings(false)
+      if (id === requestId.current) setIsLoadingBookings(false)
     }
   }
 
@@ -95,15 +104,12 @@ export default function UserBookings() {
     setIsLoadingBookings(true)
     setBookings([])
     setSelectedPass(null)
-    void loadAllBookings()
-    const refresh = () => { void loadAllBookings() }
-    const timer = window.setInterval(refresh, 5000)
-    window.addEventListener('chargesense_booking_created', refresh)
-    window.addEventListener('focus', refresh)
+    const stop = pollVisible(loadAllBookings, 5000)
+    window.addEventListener('chargesense_booking_created', loadAllBookings)
     return () => {
-      window.clearInterval(timer)
-      window.removeEventListener('chargesense_booking_created', refresh)
-      window.removeEventListener('focus', refresh)
+      requestId.current++
+      stop()
+      window.removeEventListener('chargesense_booking_created', loadAllBookings)
     }
   }, [user?.id])
 
@@ -215,6 +221,7 @@ export default function UserBookings() {
         gstInr: tax, taxRatePct: taxRate, bookingCreditInr: credit, grandTotalInr: total,
         paymentMode: 'Prototype payment simulation', transactionRef: b.id, mongoBookingRef: b.mongoBookingRef,
       }
+      const { downloadBookingReceiptPdf } = await import('../lib/pdf-receipt')
       await downloadBookingReceiptPdf(receipt)
     } catch (error: any) {
       setBookingError(error?.message || 'Unable to create invoice.')

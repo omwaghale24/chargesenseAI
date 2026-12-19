@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IFeeder extends Document {
+export interface IFeeder {
   feederId: string;
   name: string;
   substation: string;
@@ -25,4 +25,4 @@ const FeederSchema = new Schema<IFeeder>(
   { timestamps: true, collection: 'feeders' }
 );
 
-export default mongoose.models.Feeder || mongoose.model<IFeeder>('Feeder', FeederSchema);
+export default (mongoose.models.Feeder as mongoose.Model<IFeeder> | undefined) ?? mongoose.model<IFeeder>('Feeder', FeederSchema);

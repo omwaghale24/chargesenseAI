@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { lazy, Suspense, useState, useEffect } from 'react'
 import { Routes, Route, Link, useLocation, useNavigate, Navigate } from 'react-router-dom'
 import { 
   LayoutDashboard, Zap, ZapIcon, 
@@ -11,41 +11,58 @@ import {
 } from 'lucide-react'
 import { clsx } from 'clsx'
 
+import { useAuth } from './context/AuthContext'
 import LandingPage from './pages/LandingPage'
-import Dashboard from './pages/Dashboard'
-import BaselineComparison from './pages/BaselineComparison'
-import GridAnalytics from './pages/GridAnalytics'
-import ROIBenchmark from './pages/ROIBenchmark'
-import ApprovalWorkflow from './pages/ApprovalWorkflow'
-import RLScheduling from './pages/RLScheduling'
-import LoadSheddingAlerts from './pages/LoadSheddingAlerts'
-import SlotBooking from './pages/SlotBooking'
-import GNNPlacement from './pages/GNNPlacement'
-import PINNForecast from './pages/PINNForecast'
-import AIModelsHub from './pages/AIModelsHub'
-import GeminiChat from './components/GeminiChat'
-import LoginModal from './components/LoginModal'
-import HomepagePublicSections from './components/HomepagePublicSections'
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const BaselineComparison = lazy(() => import('./pages/BaselineComparison'))
+const GridAnalytics = lazy(() => import('./pages/GridAnalytics'))
+const ROIBenchmark = lazy(() => import('./pages/ROIBenchmark'))
+const ApprovalWorkflow = lazy(() => import('./pages/ApprovalWorkflow'))
+const RLScheduling = lazy(() => import('./pages/RLScheduling'))
+const LoadSheddingAlerts = lazy(() => import('./pages/LoadSheddingAlerts'))
+const SlotBooking = lazy(() => import('./pages/SlotBooking'))
+const GNNPlacement = lazy(() => import('./pages/GNNPlacement'))
+const PINNForecast = lazy(() => import('./pages/PINNForecast'))
+const AIModelsHub = lazy(() => import('./pages/AIModelsHub'))
+const GeminiChat = lazy(() => import('./components/GeminiChat'))
+const LoginDialog = lazy(() => import('./components/LoginModal'))
+const HomepagePublicSections = lazy(() => import('./components/HomepagePublicSections'))
 
 // Driver Role Pages
-import UserNearestStations from './pages/UserNearestStations'
-import UserBookings from './pages/UserBookings'
-import DriverProfile from './pages/DriverProfile'
+const UserNearestStations = lazy(() => import('./pages/UserNearestStations'))
+const UserBookings = lazy(() => import('./pages/UserBookings'))
+const DriverProfile = lazy(() => import('./pages/DriverProfile'))
 
 // Manager Role Pages
-import ManagerAddStation from './pages/ManagerAddStation'
-import ManagerGridMonitoring from './pages/ManagerGridMonitoring'
-import SlotBookingVerification from './pages/SlotBookingVerification'
+const ManagerAddStation = lazy(() => import('./pages/ManagerAddStation'))
+const ManagerGridMonitoring = lazy(() => import('./pages/ManagerGridMonitoring'))
+const SlotBookingVerification = lazy(() => import('./pages/SlotBookingVerification'))
 
 // Public Feature Pages
-import EVJourneyPlanner from './pages/EVJourneyPlanner'
-import { EVNewsHub } from './pages/EVNewsHub'
-import { EVKnowledgeCenter } from './pages/EVKnowledgeCenter'
-import { BecomePartner } from './pages/BecomePartner'
-import ManagerEcochargerROI from './pages/ManagerEcochargerROI'
-import { AboutChargeSense } from './pages/AboutChargeSense'
+const EVJourneyPlanner = lazy(() => import('./pages/EVJourneyPlanner'))
+const EVNewsHub = lazy(() => import('./pages/EVNewsHub').then(m => ({ default: m.EVNewsHub })))
+const EVKnowledgeCenter = lazy(() => import('./pages/EVKnowledgeCenter').then(m => ({ default: m.EVKnowledgeCenter })))
+const BecomePartner = lazy(() => import('./pages/BecomePartner').then(m => ({ default: m.BecomePartner })))
+const ManagerEcochargerROI = lazy(() => import('./pages/ManagerEcochargerROI'))
+const AboutChargeSense = lazy(() => import('./pages/AboutChargeSense').then(m => ({ default: m.AboutChargeSense })))
 
-import { useAuth } from './context/AuthContext'
+
+function LoginModal() {
+  const { isLoginModalOpen } = useAuth()
+  return isLoginModalOpen ? (
+    <Suspense fallback={<div role="status" className="fixed inset-0 z-50 grid place-items-center bg-white/90">Loading sign in…</div>}>
+      <LoginDialog />
+    </Suspense>
+  ) : null
+}
+
+function PageRoutes({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<div role="status" className="p-10 text-center text-slate-600">Loading…</div>}>
+      <Routes>{children}</Routes>
+    </Suspense>
+  )
+}
 
 // ── Auth Guard: Driver/User routes ───────────────────────────────────────────
 function ProtectedDriverRoute({ children }: { children: React.ReactNode }) {
@@ -59,12 +76,12 @@ function ProtectedDriverRoute({ children }: { children: React.ReactNode }) {
             <ZapIcon className="text-emerald-600" size={26} />
           </div>
           <h2 className="text-lg font-bold text-slate-900">EV Driver Sign In Required</h2>
-          <p className="text-sm text-slate-500">Please authenticate with Clerk to access EV charging services and bookings.</p>
+          <p className="text-sm text-slate-500">Sign in to access EV charging services and bookings.</p>
           <button
             onClick={() => openLoginModal('driver_clerk')}
             className="w-full px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition-all shadow-md shadow-emerald-500/20 cursor-pointer"
           >
-            Sign In with Clerk
+            EV Owner Sign In
           </button>
         </div>
         <LoginModal />
@@ -297,9 +314,9 @@ export default function App() {
   if (isLanding) {
     return (
       <>
-        <Routes>
+        <PageRoutes>
           <Route path="/" element={<LandingPage />} />
-        </Routes>
+        </PageRoutes>
         <LoginModal />
       </>
     )
@@ -308,7 +325,7 @@ export default function App() {
   if (isPublicPage) {
     return (
       <PublicLayout>
-        <Routes>
+        <PageRoutes>
           <Route path="/news" element={<EVNewsHub />} />
           <Route path="/guides" element={<EVKnowledgeCenter />} />
           <Route path="/proposals" element={<><HomepagePublicSections onlyProposals /><div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16"><GNNPlacement /></div></>} />
@@ -317,7 +334,7 @@ export default function App() {
           <Route path="/about" element={<AboutChargeSense />} />
           <Route path="/models" element={<AIModelsHub />} />
           <Route path="/ai-lab" element={<AIModelsHub />} />
-        </Routes>
+        </PageRoutes>
       </PublicLayout>
     )
   }
@@ -563,7 +580,7 @@ export default function App() {
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 relative z-10">
           <div className="max-w-7xl mx-auto">
-            <Routes>
+            <PageRoutes>
               {/* EV Driver Routes — require Clerk sign-in */}
               <Route path="/user/nearest" element={<ProtectedDriverRoute><UserNearestStations /></ProtectedDriverRoute>} />
               <Route path="/booking" element={<ProtectedDriverRoute><SlotBooking /></ProtectedDriverRoute>} />
@@ -591,11 +608,11 @@ export default function App() {
 
               {/* Fallback Dynamic Redirection */}
               <Route path="*" element={<Navigate to={role === 'user' ? '/user/nearest' : '/dashboard'} replace />} />
-            </Routes>
+            </PageRoutes>
           </div>
         </div>
 
-        <GeminiChat />
+        <Suspense fallback={null}><GeminiChat /></Suspense>
       </main>
 
       {/* Clerk Login & Role Selection Modal */}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useForecast } from '../services/useForecast'
 import { motion } from 'framer-motion'
 import {
   Brain, Database, Cpu, CheckCircle2, Sparkles,
@@ -11,21 +12,6 @@ import {
 import gnnSitingData from '../data/gnn_siting_results.json'
 import rlScheduleData from '../data/rl_optimal_tariff_schedule.json'
 import rlSummaryData from '../data/rl_training_summary.json'
-import { runPILSTMInference } from '../services/pinnInference'
-
-// Forecast plot runs the imported PI-LSTM weights over 24 hourly feature windows.
-const PINN_PLOT_DATA = Array.from({ length: 24 }, (_, hour) => {
-  const sequence = Array.from({ length: 24 }, (_, i) => {
-    const h = (hour - 23 + i + 24 * 7) % 24
-    const angle = (h - 8) / 12 * Math.PI
-    const daylightFactor = h >= 6 && h <= 18 ? Math.max(0, Math.sin((h - 6) / 12 * Math.PI) * 0.95) : 0
-    const evFleet = [120, 90, 70, 60, 80, 160, 380, 650, 780, 820, 800, 750, 730, 720, 760, 840, 920, 980, 940, 810, 620, 480, 320, 210][h]
-    return [Math.sin(2 * Math.PI * h / 24), Math.cos(2 * Math.PI * h / 24), 4, 36 + 8 * Math.sin(angle), 25, daylightFactor, evFleet]
-  })
-  const forecast = runPILSTMInference(sequence)
-  return { hour: `${String(hour).padStart(2, '0')}:00`, forecast: forecast.predictedDemandKw, rawForecast: forecast.rawPredictedDemandKw }
-})
-
 // 2. GNN Siting Ranking Data
 const GNN_PLOT_DATA = gnnSitingData.slice(0, 8).map(row => ({
   area: row.ward_name, gnnScore: row.gnn_siting_score, greedyScore: row.greedy_baseline_score,
@@ -49,6 +35,7 @@ const V2G_PLOT_DATA = [
 
 export default function AIModelsHub() {
   const [activeModelPlot, setActiveModelPlot] = useState<'pinn' | 'gnn' | 'rl' | 'v2g'>('pinn')
+  const { hourly: forecast, failed: forecastError } = useForecast('heatwave')
   const rlMeanPeakReduction = Math.round((rlSummaryData.heldout_mean_peak_kw_unmanaged - rlSummaryData.heldout_mean_peak_kw_rl) * 10) / 10
 
   const scrollTo = (id: string) => {
@@ -177,8 +164,9 @@ export default function AIModelsHub() {
                 </div>
 
                 <div className="h-80 w-full pt-4">
+                  {forecast.length ? (
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={PINN_PLOT_DATA} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                    <LineChart data={forecast} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                       <XAxis dataKey="hour" stroke="#64748b" fontSize={12} />
                       <YAxis stroke="#64748b" fontSize={12} unit=" kW" domain={[200, 1000]} />
@@ -189,6 +177,9 @@ export default function AIModelsHub() {
                       <Line type="monotone" dataKey="forecast" name="PI-LSTM Thermal-Limited Forecast" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3 }} />
                     </LineChart>
                   </ResponsiveContainer>
+                  ) : (
+                    <p role="status">{forecastError ? 'Forecast unavailable. Reload to retry.' : 'Computing the 24-hour forecast…'}</p>
+                  )}
                 </div>
               </div>
             )}

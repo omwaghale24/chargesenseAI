@@ -14,12 +14,21 @@ export default async function handler(req: any, res: any) {
         return res.status(400).json({ message: 'stationId is required' });
       }
 
-      const station = await Station.findOne({ id: String(stationId) }).lean();
-      if (!station) {
-        return res.status(404).json({ message: 'Station not found' });
-      }
-
-      let chargers = await Charger.find({ stationId: String(stationId) }).sort({ name: 1 }).lean();
+      const id = String(stationId);
+      const start = new Date(String(startTime));
+      const end = new Date(String(endTime));
+      const checkWindow = startTime && endTime && Number.isFinite(+start) && Number.isFinite(+end);
+      const [station, existing, busy] = await Promise.all([
+        Station.findOne({ id }).select('isRegistered totalChargers powerKw').lean(),
+        Charger.find({ stationId: id }).sort({ name: 1 }).lean(),
+        checkWindow ? Booking.distinct('chargerId', {
+          stationId: id, status: { $in: ['PENDING', 'CONFIRMED', 'ACTIVE'] },
+          startTime: { $lt: end }, endTime: { $gt: start },
+          $or: [{ status: 'ACTIVE' }, { otpConsumed: true }, { otpExpiresAt: null }, { otpExpiresAt: { $gte: new Date() } }],
+        }) : [],
+      ]);
+      if (!station) return res.status(404).json({ message: 'Station not found' });
+      let chargers = existing;
 
       // If a registered station has no explicit charger docs yet, initialize them from totalChargers
       if (chargers.length === 0 && (station as any).isRegistered) {
@@ -38,23 +47,7 @@ export default async function handler(req: any, res: any) {
         chargers = await Charger.find({ stationId: String(stationId) }).sort({ name: 1 }).lean();
       }
 
-      let busyChargerIds = new Set<string>();
-      if (startTime && endTime) {
-        const start = new Date(String(startTime));
-        const end = new Date(String(endTime));
-        if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime())) {
-          const activeBookings = await Booking.find({
-            stationId: String(stationId),
-            status: { $in: ['PENDING', 'CONFIRMED', 'ACTIVE'] },
-            startTime: { $lt: end },
-            endTime: { $gt: start },
-          })
-            .select('chargerId')
-            .lean();
-          busyChargerIds = new Set(activeBookings.map((b: any) => b.chargerId).filter(Boolean));
-        }
-      }
-
+      const busyChargerIds = new Set(busy);
       const enriched = chargers.map((c: any) => ({
         ...c,
         isBusyInSlot: busyChargerIds.has(c.chargerId),

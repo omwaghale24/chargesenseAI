@@ -74,9 +74,10 @@ export default async function handler(req: any, res: any) {
 
     const [items, total] = await Promise.all([
       EvModel.find(query).sort(sortSpec).skip(skip).limit(limit).lean(),
-      EvModel.countDocuments(query),
+      Object.keys(query).length ? EvModel.countDocuments(query) : EvModel.countDocuments({}).hint('_id_'),
     ]);
 
+    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=300');
     return res.status(200).json({
       items,
       total,

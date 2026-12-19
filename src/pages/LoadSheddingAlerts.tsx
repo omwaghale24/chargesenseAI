@@ -64,7 +64,10 @@ function generateAlerts(pincodes: any[]): Alert[] {
 
 export default function LoadSheddingAlerts() {
   const { pincodes, stations } = MOCK_DB
-  const { user, role, managedStations } = useAuth()
+  const { user, role } = useAuth()
+  const managedStations = role === 'station_manager'
+    ? stations.filter(s => user?.managedStationIds?.includes(s.id))
+    : stations
   const isManager = role === 'station_manager'
 
   const targetStations = isManager

@@ -25,7 +25,12 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ message: 'Valid bookingId and 4-digit OTP are required' });
     }
 
-    await expireNoShowBookings();
+    await expireNoShowBookings({
+      $or: [
+        { bookingId: String(bookingId) },
+        ...(/^[0-9a-fA-F]{24}$/.test(String(bookingId)) ? [{ _id: bookingId }] : []),
+      ],
+    });
 
     const booking: any = await Booking.findOne({
       $or: [

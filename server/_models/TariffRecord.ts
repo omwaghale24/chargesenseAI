@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface ITariffRecord extends Document {
+export interface ITariffRecord {
   scope: 'STATION' | 'FEEDER';
   targetId: string;
   hour: number;
@@ -42,5 +42,7 @@ const TariffRecordSchema = new Schema<ITariffRecord>(
 
 TariffRecordSchema.index({ targetId: 1, hour: 1, effectiveFrom: -1 });
 
-export default mongoose.models.TariffRecord ||
+TariffRecordSchema.index({ targetId: 1, effectiveFrom: -1 });
+
+export default (mongoose.models.TariffRecord as mongoose.Model<ITariffRecord> | undefined) ??
   mongoose.model<ITariffRecord>('TariffRecord', TariffRecordSchema);

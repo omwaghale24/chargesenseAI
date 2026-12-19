@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IArticle extends Document {
+export interface IArticle {
   slug: string;
   title: string;
   category: 'EV_NEWS' | 'EV_GUIDE';
@@ -33,4 +33,4 @@ const ArticleSchema = new Schema<IArticle>(
 
 ArticleSchema.index({ category: 1, status: 1, publishedAt: -1 });
 
-export default mongoose.models.Article || mongoose.model<IArticle>('Article', ArticleSchema);
+export default (mongoose.models.Article as mongoose.Model<IArticle> | undefined) ?? mongoose.model<IArticle>('Article', ArticleSchema);

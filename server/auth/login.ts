@@ -24,7 +24,7 @@ export default async function handler(req: any, res: any) {
         { username: new RegExp(`^${escapedId}$`, 'i') },
         { email: identifier.toLowerCase() },
       ],
-    });
+    }).lean();
 
     if (!user || !user.passwordHash) {
       return res.status(401).json({ message: 'Invalid username or password' });

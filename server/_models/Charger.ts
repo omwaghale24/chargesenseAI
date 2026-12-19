@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface ICharger extends Document {
+export interface ICharger {
   chargerId: string;
   stationId: string;
   name: string;
@@ -32,4 +32,4 @@ const ChargerSchema = new Schema<ICharger>(
 
 ChargerSchema.index({ stationId: 1, operationalState: 1 });
 
-export default mongoose.models.Charger || mongoose.model<ICharger>('Charger', ChargerSchema);
+export default (mongoose.models.Charger as mongoose.Model<ICharger> | undefined) ?? mongoose.model<ICharger>('Charger', ChargerSchema);

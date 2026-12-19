@@ -1,3 +1,4 @@
+import { useStationSearch } from '../services/useStationSearch'
 import { useState, useEffect } from 'react';
 import {
   Building2,
@@ -12,7 +13,6 @@ import {
 } from 'lucide-react';
 import {
   getGnnRecommendations,
-  getStations,
   registerStationInDb,
 } from '../services/apiService';
 import { useAuth } from '../context/AuthContext';
@@ -21,7 +21,6 @@ export default function ManagerAddStation() {
   const { user, role, openLoginModal } = useAuth();
   const [mode, setMode] = useState<'existing' | 'new'>('existing');
   const [searchQ, setSearchQ] = useState('');
-  const [importedStations, setImportedStations] = useState<any[]>([]);
   const [selectedExisting, setSelectedExisting] = useState<any | null>(null);
 
   const [recommendations, setRecommendations] = useState<any[]>([]);
@@ -49,11 +48,7 @@ export default function ManagerAddStation() {
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  useEffect(() => {
-    getStations({ isRegistered: false, q: searchQ.trim() || undefined, limit: 40 }).then((rows) => {
-      if (Array.isArray(rows)) setImportedStations(rows);
-    });
-  }, [searchQ]);
+  const [importedStations, setImportedStations] = useStationSearch({ isRegistered: false, q: searchQ, limit: 40 });
 
   useEffect(() => {
     getGnnRecommendations().then((recs) => {

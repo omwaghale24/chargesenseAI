@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
 import { 
   Zap, ShieldAlert, Cpu, Sparkles, Database, BarChart3, ChevronRight, 
   RotateCcw, AlertOctagon, SunDim, Car, Building2, Shield, User,
@@ -29,18 +28,21 @@ export default function LandingPage() {
   
   const [rotationSpeed, setRotationSpeed] = useState<number>(1.2)
   const [stationDensity, setStationDensity] = useState<number>(26)
-  const [counters, setCounters] = useState({ stations: 0, capacity: 0, proposals: 0, savings: 0 })
+  const [counters, setCounters] = useState({ stations: 0, capacity: 0 })
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCounters(prev => ({
-        stations: Math.min(142, prev.stations + 4),
-        capacity: Math.min(8420, prev.capacity + 250),
-        proposals: Math.min(28, prev.proposals + 1),
-        savings: Math.min(1620, prev.savings + 55),
-      }))
-    }, 30)
-    return () => clearInterval(interval)
+    const finish = { stations: 142, capacity: 8420 }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCounters(finish)
+      return
+    }
+    const start = performance.now()
+    const timer = window.setInterval(() => {
+      const progress = Math.min(1, (performance.now() - start) / 1050)
+      setCounters({ stations: Math.round(finish.stations * progress), capacity: Math.round(finish.capacity * progress) })
+      if (progress === 1) window.clearInterval(timer)
+    }, 50)
+    return () => window.clearInterval(timer)
   }, [])
 
   // 3D Canvas Rendering Loop (Clean Light Background)
@@ -187,9 +189,15 @@ export default function LandingPage() {
       animationId = requestAnimationFrame(render)
     }
 
-    render()
+    // Avoid running the graph when the user has scrolled past it.
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(animationId)
+      if (entry.isIntersecting) render()
+    })
+    observer.observe(canvas)
 
     return () => {
+      observer.disconnect()
       cancelAnimationFrame(animationId)
       window.removeEventListener('resize', handleResize)
       canvas.removeEventListener('mousedown', onMouseDown)
@@ -420,7 +428,7 @@ export default function LandingPage() {
             <Link to="/news" className="group p-5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 hover:shadow-md transition-all flex flex-col justify-between">
               <div>
                 <div className="relative h-44 rounded-xl overflow-hidden mb-4 bg-slate-100">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?w=600&auto=format&fit=crop&q=80"
                     alt="Tata Curvv EV"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -446,11 +454,9 @@ export default function LandingPage() {
             <Link to="/news" className="group p-5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 hover:shadow-md transition-all flex flex-col justify-between">
               <div>
                 <div className="relative h-44 rounded-xl overflow-hidden mb-4 bg-slate-100">
-                  <img
-                    src="https://images.unsplash.com/photo-1558441719-5b0c9a41c107?w=600&auto=format&fit=crop&q=80"
-                    alt="MP EV Policy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                  <div aria-hidden="true" className="h-full grid place-items-center bg-gradient-to-br from-cyan-50 to-teal-100 text-teal-700">
+                    <IndianRupee size={68} strokeWidth={1.5} />
+                  </div>
                   <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded text-[10px] font-bold bg-cyan-600 text-white shadow-sm">
                     Policy & Subsidies
                   </span>
@@ -472,7 +478,7 @@ export default function LandingPage() {
             <Link to="/news" className="group p-5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 hover:shadow-md transition-all flex flex-col justify-between">
               <div>
                 <div className="relative h-44 rounded-xl overflow-hidden mb-4 bg-slate-100">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=600&auto=format&fit=crop&q=80"
                     alt="Mahindra XEV 9e"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

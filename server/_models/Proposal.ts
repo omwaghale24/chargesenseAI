@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IProposal extends Document {
+export interface IProposal {
   proposalId: string;
   title: string;
   pincodeId?: string;
@@ -89,4 +89,4 @@ const ProposalSchema = new Schema<IProposal>(
 
 ProposalSchema.index({ likesCount: -1, createdAt: -1 });
 
-export default mongoose.models.Proposal || mongoose.model<IProposal>('Proposal', ProposalSchema);
+export default (mongoose.models.Proposal as mongoose.Model<IProposal> | undefined) ?? mongoose.model<IProposal>('Proposal', ProposalSchema);

@@ -16,6 +16,10 @@ export default async function connectToDatabase() {
     globalState.mongooseConnection = mongoose.connect(uri, {
       dbName: process.env.MONGODB_DB || 'chargesense',
       bufferCommands: false,
+      // Reuse a bounded pool on warm functions without holding idle Atlas sockets.
+      maxPoolSize: 10,
+      minPoolSize: 0,
+      maxIdleTimeMS: 60000,
       serverSelectionTimeoutMS: 10000,
       connectTimeoutMS: 10000,
     });

@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IInvoice extends Document {
+export interface IInvoice {
   invoiceNumber: string;
   bookingId: string;
   driverId: string;
@@ -38,4 +38,7 @@ const InvoiceSchema = new Schema<IInvoice>(
   { timestamps: true, collection: 'invoices' }
 );
 
-export default mongoose.models.Invoice || mongoose.model<IInvoice>('Invoice', InvoiceSchema);
+InvoiceSchema.index({ driverId: 1, issuedAt: -1 });
+InvoiceSchema.index({ issuedAt: -1 });
+
+export default (mongoose.models.Invoice as mongoose.Model<IInvoice> | undefined) ?? mongoose.model<IInvoice>('Invoice', InvoiceSchema);

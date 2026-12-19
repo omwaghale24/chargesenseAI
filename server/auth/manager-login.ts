@@ -18,7 +18,7 @@ export default async function handler(req: any, res: any) {
       await connectToDatabase();
       const authUser = await requireRole(req, res, ['station_manager']);
       if (!authUser) return;
-      const logs = await ManagerLogin.find().sort({ timestamp: -1 }).limit(50);
+      const logs = await ManagerLogin.find().sort({ timestamp: -1 }).limit(50).lean();
       return res.status(200).json({ success: true, count: logs.length, data: logs });
     } catch (error: any) {
       return res.status(500).json({ success: false, message: 'Unable to connect to the manager database. Please try again.' });
@@ -68,7 +68,7 @@ export default async function handler(req: any, res: any) {
         ipAddress: req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || '127.0.0.1',
         userAgent: req.headers?.['user-agent'] || '',
         timestamp: new Date(),
-      };
+      } as const;
 
       if (!configuredManager && !managerUser && !matchedStation) {
         await ManagerLogin.create({ ...audit, success: false });

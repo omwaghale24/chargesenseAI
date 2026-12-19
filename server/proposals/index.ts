@@ -15,11 +15,17 @@ export default async function handler(req: any, res: any) {
           from: ProposalLike.collection.name,
           localField: 'proposalId',
           foreignField: 'proposalId',
+          // Reduce votes in MongoDB without materializing each voter's document on the proposal.
+          pipeline: [{ $group: {
+            _id: null,
+            count: { $sum: 1 },
+            mine: { $max: { $eq: ['$userId', { $literal: userId }] } },
+          } }],
           as: 'votes',
         } },
         { $set: {
-          likesCount: { $size: '$votes' },
-          likedByMe: { $in: [userId, '$votes.userId'] },
+          likesCount: { $ifNull: [{ $first: '$votes.count' }, 0] },
+          likedByMe: { $ifNull: [{ $first: '$votes.mine' }, false] },
         } },
         { $unset: 'votes' },
         { $sort: { likesCount: -1, createdAt: -1 } },

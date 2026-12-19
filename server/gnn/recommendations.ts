@@ -10,8 +10,9 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const count = await GnnRecommendation.countDocuments({});
-    if (count === 0) {
+    const list = () => GnnRecommendation.find({}).sort({ suitabilityScore: -1 }).limit(25).lean();
+    let recommendations = await list();
+    if (!recommendations.length) {
       const nodes = getGnnNodes();
       const seedDocs = nodes.slice(0, 15).map((node) => {
         const score = Math.round(node.gnn_siting_score * 10) / 10;
@@ -42,15 +43,14 @@ export default async function handler(req: any, res: any) {
       });
 
       if (seedDocs.length > 0) {
-        await GnnRecommendation.insertMany(seedDocs, { ordered: false }).catch(() => {});
+        await GnnRecommendation.bulkWrite(seedDocs.map(doc => ({
+          updateOne: { filter: { recommendationId: doc.recommendationId }, update: { $setOnInsert: doc }, upsert: true },
+        })));
+        recommendations = await list();
       }
     }
 
-    const recommendations = await GnnRecommendation.find({})
-      .sort({ suitabilityScore: -1 })
-      .limit(25)
-      .lean();
-
+    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=300');
     return res.status(200).json(recommendations);
   } catch {
     return res.status(500).json({ message: 'Error fetching GNN recommendations' });

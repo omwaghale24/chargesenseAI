@@ -1,4 +1,5 @@
 import connectToDatabase from '../_utils/db.js';
+import { requireRole } from '../_utils/auth.js';
 import Booking from '../_models/Booking.js';
 import {
   computeSimulatedMeter,
@@ -14,11 +15,15 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    await expireNoShowBookings();
+    const manager = await requireRole(req, res, ['station_manager']);
+    if (!manager) return;
+    const scope = req.query?.stationId ? { stationId: String(req.query.stationId) } : {};
+    await expireNoShowBookings(scope);
     const now = new Date();
 
     // Auto-complete active sessions whose booked slot endTime has elapsed
     const expiredActive = await Booking.find({
+      ...scope,
       status: 'ACTIVE',
       endTime: { $lte: now },
     });

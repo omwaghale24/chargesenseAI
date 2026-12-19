@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IEvModel extends Document {
+export interface IEvModel {
   brandModelKey: string;
   brand: string;
   model: string;
@@ -42,4 +42,6 @@ const EvModelSchema = new Schema<IEvModel>(
 
 EvModelSchema.index({ brand: 'text', model: 'text' });
 
-export default mongoose.models.EvModel || mongoose.model<IEvModel>('EvModel', EvModelSchema);
+EvModelSchema.index({ brand: 1, model: 1 });
+
+export default (mongoose.models.EvModel as mongoose.Model<IEvModel> | undefined) ?? mongoose.model<IEvModel>('EvModel', EvModelSchema);

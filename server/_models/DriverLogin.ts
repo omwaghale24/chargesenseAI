@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IDriverLogin extends Document {
+export interface IDriverLogin {
   clerkId?: string;
   email: string;
   name: string;
@@ -26,4 +26,4 @@ const DriverLoginSchema = new Schema<IDriverLogin>({
   timestamp: { type: Date, default: Date.now },
 });
 
-export default mongoose.models.DriverLogin || mongoose.model<IDriverLogin>('DriverLogin', DriverLoginSchema);
+export default (mongoose.models.DriverLogin as mongoose.Model<IDriverLogin> | undefined) ?? mongoose.model<IDriverLogin>('DriverLogin', DriverLoginSchema);

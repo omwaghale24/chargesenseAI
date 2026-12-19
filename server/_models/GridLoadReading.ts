@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IGridLoadReading extends Document {
+export interface IGridLoadReading {
   feederId: string;
   timestamp: Date;
   baseLoadKw: number;
@@ -32,5 +32,5 @@ const GridLoadReadingSchema = new Schema<IGridLoadReading>(
 
 GridLoadReadingSchema.index({ feederId: 1, timestamp: -1 });
 
-export default mongoose.models.GridLoadReading ||
+export default (mongoose.models.GridLoadReading as mongoose.Model<IGridLoadReading> | undefined) ??
   mongoose.model<IGridLoadReading>('GridLoadReading', GridLoadReadingSchema);

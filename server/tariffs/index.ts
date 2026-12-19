@@ -1,3 +1,4 @@
+import { stationHour, stationDayStart } from '../_utils/stationTime.js';
 import connectToDatabase from '../_utils/db.js';
 import TariffRecord from '../_models/TariffRecord.js';
 import Station from '../_models/Station.js';
@@ -11,29 +12,28 @@ export default async function handler(req: any, res: any) {
   if (req.method === 'GET' || req.method === 'POST') {
     try {
       const stationId = String(req.query?.stationId || req.body?.stationId || 'FDR-IND-01');
-      const station: any =
-        stationId !== 'FDR-IND-01'
-          ? await Station.findOne({ id: stationId }).lean()
-          : null;
-      const feeder: any = await Feeder.findOne({ feederId: 'FDR-IND-01' }).lean();
-
-      const minPricePerKwh = station?.minPricePerKwh ?? station?.basePrice ?? 10;
-      const feederCapacityKw = feeder?.ratedCapacityKw ?? 950;
-      const hourlyBaseKw = getCsvHourlyBaseLoad();
-
-      // Use previous 24-hour window bookings for RL tariff evaluation
       const now = new Date();
+      const startOfDay = stationDayStart(now);
       const prev24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-      const recentBookings = await Booking.find({
-        status: { $in: ['CONFIRMED', 'ACTIVE', 'COMPLETED'] },
-        startTime: { $gte: prev24h },
-      })
-        .select('startTime chargerSpeedKw')
-        .lean();
-
+      const [station, feeder, recentBookings, existing] = await Promise.all([
+        stationId !== 'FDR-IND-01'
+          ? Station.findOne({ id: stationId }).select('minPricePerKwh basePrice').lean()
+          : null,
+        Feeder.findOne({ feederId: 'FDR-IND-01' }).select('ratedCapacityKw').lean(),
+        Booking.find({
+          status: { $in: ['CONFIRMED', 'ACTIVE', 'COMPLETED'] },
+          startTime: { $gte: prev24h, $lt: now },
+        }).select('startTime chargerSpeedKw -_id').lean(),
+        req.method === 'GET' ? TariffRecord.exists({
+          targetId: stationId, effectiveFrom: { $gte: startOfDay, $lt: new Date(+startOfDay + 86400000) },
+        }) : null,
+      ]);
+      const minPricePerKwh = (station as any)?.minPricePerKwh ?? (station as any)?.basePrice ?? 10;
+      const feederCapacityKw = (feeder as any)?.ratedCapacityKw ?? 950;
+      const hourlyBaseKw = getCsvHourlyBaseLoad();
       const hourlyBookedKw = new Array<number>(24).fill(0);
       for (const b of recentBookings as any[]) {
-        const h = new Date(b.startTime).getHours();
+        const h = stationHour(b.startTime);
         hourlyBookedKw[h] += Number(b.chargerSpeedKw) || 50;
       }
 
@@ -45,14 +45,7 @@ export default async function handler(req: any, res: any) {
       });
 
       // Persist effective tariff records when requested via POST or if none exist yet for today
-      const startOfDay = new Date(now);
-      startOfDay.setHours(0, 0, 0, 0);
-      const existingCount = await TariffRecord.countDocuments({
-        targetId: stationId,
-        effectiveFrom: { $gte: startOfDay },
-      });
-
-      if (req.method === 'POST' || existingCount === 0) {
+      if (!existing) {
         const docs = schedule.map((row) => {
           const effectiveFrom = new Date(startOfDay.getTime() + row.hour * 3600 * 1000);
           const effectiveTo = new Date(effectiveFrom.getTime() + 3600 * 1000);

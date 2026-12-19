@@ -65,7 +65,7 @@ const REVENUE_MIX = [
 ]
 
 export default function ManagerEcochargerROI() {
-  const { user, managedStations } = useAuth()
+  const { user } = useAuth()
   const { proposals } = MOCK_DB
 
   // ROI Calculator state

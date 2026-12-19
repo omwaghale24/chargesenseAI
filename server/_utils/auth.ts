@@ -11,6 +11,7 @@ export interface VerifiedAuthUser {
   email?: string;
   name?: string;
   role: AppRole;
+  managedStationIds?: string[];
   authSource: 'clerk_jwt' | 'app_jwt' | 'clerk_session_header';
 }
 
@@ -110,7 +111,7 @@ export async function verifyRequestAuth(req: any): Promise<VerifiedAuthUser | nu
   }
   if (decoded?.userId) {
     if (!/^[0-9a-fA-F]{24}$/.test(String(decoded.userId))) return null;
-    const dbUser = await User.findById(decoded.userId).lean();
+    const dbUser = await User.findById(decoded.userId).select('name email role clerkId managedStationIds').lean();
     if (!dbUser) return null;
     return {
       userId: String(dbUser._id),
@@ -118,6 +119,7 @@ export async function verifyRequestAuth(req: any): Promise<VerifiedAuthUser | nu
       email: (dbUser as any).email || decoded.email,
       name: (dbUser as any).name,
       role: normalizeRole((dbUser as any).role),
+      managedStationIds: (dbUser as any).managedStationIds,
       authSource: 'app_jwt',
     };
   }
@@ -126,7 +128,7 @@ export async function verifyRequestAuth(req: any): Promise<VerifiedAuthUser | nu
   const clerkPayload = await verifyClerkJwt(bearerToken);
   if (clerkPayload?.sub) {
     const clerkId = String(clerkPayload.sub);
-    const dbUser = await User.findOne({ clerkId }).lean();
+    const dbUser = await User.findOne({ clerkId }).select('name email role clerkId managedStationIds').lean();
     if (!dbUser) return null;
     const role = normalizeRole((dbUser as any).role);
 
@@ -136,6 +138,7 @@ export async function verifyRequestAuth(req: any): Promise<VerifiedAuthUser | nu
       email: (dbUser as any)?.email || clerkPayload.email,
       name: (dbUser as any)?.name,
       role,
+      managedStationIds: (dbUser as any).managedStationIds,
       authSource: 'clerk_jwt',
     };
   }

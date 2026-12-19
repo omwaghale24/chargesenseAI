@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { MOCK_DB } from '../data/mock-db';
 
 const API_BASE = '/api';
 
@@ -167,6 +166,7 @@ export async function getStations(params?: {
   lat?: number;
   lng?: number;
   radiusKm?: number;
+  signal?: AbortSignal;
   limit?: number;
 }) {
   try {
@@ -183,13 +183,16 @@ export async function getStations(params?: {
     }
     if (params?.limit) qs.set('limit', String(params.limit));
     const url = `${API_BASE}/stations${qs.toString() ? `?${qs.toString()}` : ''}`;
-    const res = await axios.get(url, { timeout: 5000 });
+    const res = await axios.get(url, { timeout: 10000, signal: params?.signal });
     if (Array.isArray(res.data)) {
       return res.data;
     }
   } catch (err) {
+    if (axios.isCancel(err)) return [];
     console.info('Falling back to local station registry:', err);
   }
+  if (params?.isRegistered !== undefined) return [];
+  const { MOCK_DB } = await import('../data/mock-db');
   return MOCK_DB.stations;
 }
 
@@ -249,7 +252,7 @@ export async function getBookings(userId?: string) {
 
 export async function getBookingStatus(bookingId: string) {
   const res = await axios.get(`${API_BASE}/bookings`, {
-    params: { bookingId }, headers: getAuthHeaders(), timeout: 20000,
+    params: { bookingId, statusOnly: true }, headers: getAuthHeaders(), timeout: 20000,
   });
   return Array.isArray(res.data) ? res.data[0] || null : null;
 }
@@ -556,8 +559,10 @@ export async function getBookedSlotIntervals(stationId: string, chargerId?: stri
 }
 
 export async function getChargingSessions(stationId?: string) {
-  const rows = await getBookings(undefined);
-  const filtered = stationId ? rows.filter((b: any) => b.stationId === stationId) : rows;
+  const res = await axios.get(`${API_BASE}/bookings`, {
+    headers: getAuthHeaders(), params: { stationId }, timeout: 15000,
+  });
+  const filtered = Array.isArray(res.data) ? res.data : [];
   return filtered.map((b: any) => ({
     ...b,
     meter: b.liveMeter || (b.startingMeterKwh != null ? {

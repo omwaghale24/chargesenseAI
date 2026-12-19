@@ -1,8 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
-import { MOCK_DB } from '../data/mock-db'
-import type { ChargingStation } from '../data/models'
-import { getDriverProfile } from '../services/apiService'
-
 export type UserRole = 'user' | 'station_manager'
 
 export interface UserAccount {
@@ -80,7 +76,6 @@ interface AuthContextType {
   userLocation: UserLocation
   auditLogs: AuditLogEntry[]
   activeSessions: ActiveSession[]
-  managedStations: ChargingStation[]
   openLoginModal: (view?: LoginModalViewType) => void
   closeLoginModal: () => void
   logout: () => void
@@ -93,9 +88,6 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Pre-seed station allocations for managers dynamically from MOCK_DB
-  const allStations = MOCK_DB.stations
-
   // Load persistent user from localStorage
   const [user, setUser] = useState<UserAccount | null>(() => {
     try {
@@ -148,7 +140,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const token = localStorage.getItem('chargesense_auth_token')
     if (!token) return
     let active = true
-    getDriverProfile().catch((error) => {
+    import('../services/apiService').then(({ getDriverProfile }) => getDriverProfile()).catch((error) => {
       if (!active || (error?.response?.status !== 401 && error?.response?.status !== 404)) return
       if (localStorage.getItem('chargesense_auth_token') !== token) return
       localStorage.removeItem('chargesense_auth_token')
@@ -278,11 +270,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logAuditEvent('SESSION_REVOKED', `Session revoked [${sessionId}]`, 'ALERT')
   }
 
-  // Filter manager's owned stations if role is station_manager
-  const managedStations: ChargingStation[] = user?.role === 'station_manager'
-    ? allStations.filter(s => user.managedStationIds?.includes(s.id))
-    : allStations
-
   const role = user?.role || 'user'
 
   return (
@@ -295,7 +282,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       userLocation,
       auditLogs,
       activeSessions,
-      managedStations,
       openLoginModal,
       closeLoginModal,
       logout,

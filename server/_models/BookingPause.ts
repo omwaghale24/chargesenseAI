@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
-export interface IBookingPause extends Document {
+export interface IBookingPause {
   pauseId: string;
   scope: 'FEEDER' | 'STATION';
   targetId: string;
@@ -30,5 +30,5 @@ const BookingPauseSchema = new Schema<IBookingPause>(
 
 BookingPauseSchema.index({ scope: 1, targetId: 1, startTime: 1, endTime: 1 });
 
-export default mongoose.models.BookingPause ||
+export default (mongoose.models.BookingPause as mongoose.Model<IBookingPause> | undefined) ??
   mongoose.model<IBookingPause>('BookingPause', BookingPauseSchema);

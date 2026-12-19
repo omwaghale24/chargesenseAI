@@ -1,6 +1,5 @@
 import connectToDatabase from '../_utils/db.js';
 import Station from '../_models/Station.js';
-import User from '../_models/User.js';
 import Charger from '../_models/Charger.js';
 import Booking from '../_models/Booking.js';
 import { requireRole } from '../_utils/auth.js';
@@ -19,17 +18,15 @@ function parseFiniteNumber(raw: unknown): number | null {
 async function managedStationMetrics(req: any, res: any) {
   const manager = await requireRole(req, res, ['station_manager']);
   if (!manager) return;
-  const account = await User.findOne(manager.clerkId ? { clerkId: manager.clerkId } : { _id: manager.userId }).lean();
-  if (!account) return res.status(404).json({ message: 'Manager account not found' });
-
   const scope: Record<string, any>[] = [
-    { id: { $in: account.managedStationIds || [] } },
+    { id: { $in: manager.managedStationIds || [] } },
     { managerClerkId: { $in: [manager.userId, ...(manager.clerkId ? [manager.clerkId] : [])] } },
   ];
-  if (account.email === 'manager.indore@mppkvvcl.gov.in') {
+  if (manager.email === 'manager.indore@mppkvvcl.gov.in') {
     scope.push({ source: 'indore_gnn_siting_ranked_results.csv' });
   }
-  const stations = await Station.find({ isRegistered: true, $or: scope }).lean();
+  const stations = await Station.find({ isRegistered: true, $or: scope })
+    .select('id name operator pincode status -_id').lean();
   const stationIds = stations.map((station: any) => station.id);
   const now = Date.now();
   const dayMs = 86400000;
@@ -45,14 +42,26 @@ async function managedStationMetrics(req: any, res: any) {
     }).select('stationId status startTime endTime sessionStartedAt sessionEndedAt chargerSpeedKw energyKwh').lean(),
   ]);
   const rank = new Map(getGnnNodes().map((node, i) => [node.ward_name, { index: i, tier: node.priority_tier }]));
+  const ports = new Map<string, { total: number; operational: number }>();
+  for (const charger of chargers) {
+    const counts = ports.get(charger.stationId) ?? { total: 0, operational: 0 };
+    counts.total++;
+    if (charger.operationalState === 'OPERATIONAL') counts.operational++;
+    ports.set(charger.stationId, counts);
+  }
+  const sessionsByStation = new Map<string, typeof sessions>();
+  for (const session of sessions) {
+    const rows = sessionsByStation.get(session.stationId) ?? [];
+    rows.push(session);
+    sessionsByStation.set(session.stationId, rows);
+  }
   const metrics = stations.map((station: any) => {
-    const stationChargers = chargers.filter((charger: any) => charger.stationId === station.id);
-    const operationalPorts = stationChargers.filter((charger: any) => charger.operationalState === 'OPERATIONAL').length;
+    const { total, operational: operationalPorts } = ports.get(station.id) ?? { total: 0, operational: 0 };
     const portCount = station.status === 'OFFLINE' ? 0 : operationalPorts;
     let dispensedKwh = 0;
     let reservedKwh = 0;
     let occupiedMs = 0;
-    for (const booking of sessions.filter((session: any) => session.stationId === station.id) as any[]) {
+    for (const booking of sessionsByStation.get(station.id) ?? []) {
       const scheduledStart = new Date(booking.startTime).getTime();
       const scheduledEnd = new Date(booking.endTime).getTime();
       const started = booking.sessionStartedAt ? new Date(booking.sessionStartedAt).getTime() : scheduledStart;
@@ -76,7 +85,7 @@ async function managedStationMetrics(req: any, res: any) {
       pincode: station.pincode, status: station.status, portCount,
       dailyEnergyKwh: Math.round(dispensedKwh * 100) / 100,
       reservedEnergyKwh: Math.round(reservedKwh * 100) / 100,
-      dailyUtilization: stationChargers.length ? Math.min(1, occupiedMs / (stationChargers.length * dayMs)) : 0,
+      dailyUtilization: total ? Math.min(1, occupiedMs / (total * dayMs)) : 0,
       category: rank.get(station.name)?.tier || 'Registered charging hub',
     };
   }).sort((a: any, b: any) => (rank.get(a.name)?.index ?? Infinity) - (rank.get(b.name)?.index ?? Infinity));
@@ -119,12 +128,13 @@ export default async function handler(req: any, res: any) {
 
       if (typeof q === 'string' && q.trim()) {
         const regex = new RegExp(escapeRegex(q.trim()), 'i');
-        query.$or = [
+        query.$and = [{ $or: [
           { name: regex },
+          { operator: regex },
           { city: regex },
           { state: regex },
           { address: regex },
-        ];
+        ] }];
       }
 
       if (typeof city === 'string' && city.trim()) {
@@ -212,7 +222,14 @@ export default async function handler(req: any, res: any) {
 
       const limit = Math.min(Math.max(Number(rawLimit) || 500, 1), 2000);
 
-      let cursor = Station.find(query);
+      // Keep uploaded station photos and internal account fields out of list results.
+      let cursor = Station.find(query).select(
+        'id name operator city state address nearby pincode latitude longitude lat lng ' +
+        'isRegistered totalChargers availableChargers powerKw basePrice minPricePerKwh ' +
+        'openingTime closingTime chargerSummary status feederId' + (stationId ? ' imageUrl' : '')
+      );
+      // The driver consumes the full list in one request, not batches of 101 records.
+      cursor = cursor.batchSize(limit);
       if (!usingNearSphere) {
         cursor = cursor.sort({ name: 1 });
       }

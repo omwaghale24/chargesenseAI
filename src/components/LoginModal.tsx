@@ -1,3 +1,4 @@
+import { useStationSearch } from '../services/useStationSearch'
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -6,18 +7,19 @@ import {
 } from 'lucide-react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth, LoginModalViewType } from '../context/AuthContext'
-import { isClerkConfigured } from '../context/ClerkAuthWrapper'
-import { SignIn } from '@clerk/clerk-react'
 import {
   EvModelRecord,
   getDriverProfile,
-  getStations,
   loginDriverWithCredentials,
   recordManagerLoginToDb,
   registerStationInDb,
   searchEvModels,
   syncDriverLoginToDb,
 } from '../services/apiService'
+
+const SignIn = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.startsWith('pk_')
+  ? React.lazy(() => import('@clerk/clerk-react').then(m => ({ default: m.SignIn })))
+  : null
 
 export default function LoginModal() {
   const { isLoginModalOpen, closeLoginModal, loginModalView, role } = useAuth()
@@ -32,7 +34,6 @@ export default function LoginModal() {
   const [selectedEvKey, setSelectedEvKey] = useState('')
   const [numberPlate, setNumberPlate] = useState('')
   const [chargerReqKw, setChargerReqKw] = useState('50')
-  const [unregisteredStations, setUnregisteredStations] = useState<any[]>([])
   const [stationSearch, setStationSearch] = useState('')
   const [selectedExistingStationId, setSelectedExistingStationId] = useState('')
   const [stName, setStName] = useState('')
@@ -60,13 +61,9 @@ export default function LoginModal() {
     }
   }, [view, evModels.length])
 
-  useEffect(() => {
-    if (view === 'add_station') {
-      getStations({ isRegistered: false, q: stationSearch.trim() || undefined, limit: 30 }).then((rows) => {
-        if (Array.isArray(rows)) setUnregisteredStations(rows)
-      })
-    }
-  }, [view, stationSearch])
+  const [unregisteredStations] = useStationSearch({
+    isRegistered: false, q: stationSearch, limit: 30,
+  }, view === 'add_station')
 
   // Sync internal view when auth context triggers openLoginModal with target view
   useEffect(() => {
@@ -468,7 +465,7 @@ export default function LoginModal() {
                   </p>
                 </div>
 
-                {isClerkConfigured && (
+                {SignIn && (
                   <div className="flex justify-center my-2 scale-95 origin-top">
                     <SignIn
                       routing="virtual"

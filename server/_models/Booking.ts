@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
 export interface ITariffSnapshot {
   ratePerKwh: number;
@@ -7,7 +7,7 @@ export interface ITariffSnapshot {
   lockedAt: Date;
 }
 
-export interface IBooking extends Document {
+export interface IBooking {
   bookingId?: string;
   userId: string;
   driverClerkId?: string;
@@ -132,4 +132,10 @@ BookingSchema.index(
 BookingSchema.index({ userId: 1, createdAt: -1 });
 BookingSchema.index({ stationId: 1, startTime: 1, endTime: 1 });
 
-export default mongoose.models.Booking || mongoose.model<IBooking>('Booking', BookingSchema);
+BookingSchema.index({ stationId: 1, date: 1, status: 1 });
+BookingSchema.index({ status: 1, otpExpiresAt: 1 });
+BookingSchema.index({ status: 1, startTime: 1 });
+BookingSchema.index({ stationId: 1, createdAt: -1 });
+BookingSchema.index({ createdAt: -1 });
+
+export default (mongoose.models.Booking as mongoose.Model<IBooking> | undefined) ?? mongoose.model<IBooking>('Booking', BookingSchema);
