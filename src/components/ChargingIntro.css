@@ -12,11 +12,14 @@ html.charge-playing {
   overflow: hidden;
   overscroll-behavior-y: none;
 }
-.charge-track[data-phase="movie"] { touch-action: pinch-zoom; }
+.charge-stage[data-reveal="false"] {
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
 .charge-track { background: #060b11; }
 .charge-stage {
   --focus: 45%;
-  --progress: 0;
   position: relative;
   height: calc(100vh - var(--nav-height));
   height: calc(100dvh - var(--nav-height));
@@ -142,40 +145,6 @@ html.charge-playing {
 }
 @keyframes charge-cue {
   50% { opacity: .42; }
-}
-.charge-controls {
-  position: absolute;
-  bottom: clamp(14px, 5svh, 68px);
-  left: var(--edge);
-  right: var(--edge);
-  display: flex;
-  align-items: center;
-  gap: 4vw;
-}
-.charge-controls button {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #d0d9e2;
-}
-.charge-skip { margin-left: auto; }
-.charge-controls button:hover { color: var(--mint); }
-.charge-line {
-  flex: 1;
-  height: 2px;
-  background: #ffffff38;
-}
-.charge-line i {
-  display: block;
-  height: 100%;
-  background: var(--mint);
-  transform-origin: left;
-  transform: scaleX(var(--progress));
-  transition: transform .25s linear;
-  box-shadow: 0 0 9px #69ffbb70;
 }
 .charge-content {
   margin-inline: var(--edge);
@@ -304,7 +273,6 @@ html.charge-playing {
   .charge-stage[data-reveal="true"] .charge-scene { height: 60vw; }
 }
 @media (max-width: 760px) {
-  .charge-controls button { font-size: 12px; }
   .charge-wordmark { font-size: 15vw; }
   .charge-scroll { font-size: 10px; }
   .charge-content { padding-top: clamp(24px, 5svh, 55px); }
@@ -325,6 +293,5 @@ html.charge-playing {
   .charge-actions { margin-top: 10px; }
   .charge-actions a { min-height: 36px; }
   .charge-stats, .charge-kicker { display: none; }
-  .charge-controls { display: flex; justify-content: space-between; bottom: 10px; }
   .charge-scroll { font-size: 9px; gap: 2px; padding: 0; }
 }

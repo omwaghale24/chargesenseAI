@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, ChevronsDown, Navigation, Pause, Play, Zap } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { ArrowRight, ChevronsDown, Navigation, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import connected from '../assets/charging/connected.webp'
 import desktop from '../assets/charging/intro-1920.mp4'
@@ -74,72 +74,107 @@ function Welcome() {
 
 type Phase = 'welcome' | 'movie' | 'complete'
 
-function preferStill() {
-  return matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+const seenKey = 'chargesense.introSeen'
+let seenInDocument = false
+
+function initialPhase(): Phase {
+  if (seenInDocument || location.hash === '#portals' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) {
+    return 'complete'
+  }
+  try {
+    if (sessionStorage.getItem(seenKey)) return 'complete'
+  } catch {
+    // The in-memory flag still covers route changes when storage is disabled.
+  }
+  return 'welcome'
 }
 
 export default function ChargingIntro() {
   const stage = useRef<HTMLDivElement>(null)
   const film = useRef<HTMLVideoElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
-  const [phase, setPhase] = useState<Phase>(() => preferStill() ? 'complete' : 'welcome')
+  const [phase, setPhase] = useState<Phase>(initialPhase)
   const [source] = useState(() => matchMedia('(max-width: 760px)').matches ? mobile : desktop)
-  const [paused, setPaused] = useState(false)
-  const [waiting, setWaiting] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const swipeStart = useRef<number | null>(null)
+  const lastTap = useRef<{ time: number; x: number; y: number } | null>(null)
   const showCopy = phase === 'complete'
   const finish = useCallback(() => setPhase('complete'), [])
 
-  useEffect(() => {
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const change = () => { if (motion.matches) finish() }
-    motion.addEventListener('change', change)
-    return () => motion.removeEventListener('change', change)
-  }, [finish])
+  useLayoutEffect(() => {
+    // Count the first visit even if the visitor leaves before the movie ends.
+    seenInDocument = true
+    try {
+      sessionStorage.setItem(seenKey, '1')
+    } catch {
+      // Storage can be unavailable in private browsing.
+    }
+  }, [])
 
   useLayoutEffect(() => {
-    if (phase === 'complete') return
+    if (showCopy) return
     const root = document.documentElement
-    const handleScroll = () => {
-      if (window.scrollY <= 0) return
-      // Keep anchor links and keyboard navigation to content below the film usable.
-      const focus = document.activeElement
-      if (location.hash === '#portals' ||
-          (focus instanceof HTMLElement && focus.closest('.charge-track ~ *'))) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && event.deltaY > 0) setPhase('movie')
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.key === 'Escape') {
         finish()
-      } else if (phase === 'welcome') {
+        requestAnimationFrame(() => title.current?.focus({ preventScroll: true }))
+      } else if (['ArrowDown', 'PageDown', ' '].includes(event.key)) {
+        if (event.target instanceof HTMLElement && event.target.closest('button, input, textarea, select')) return
+        event.preventDefault()
         setPhase('movie')
-      } else {
-        window.scrollTo({ top: 0, behavior: 'instant' })
       }
     }
-    if (phase === 'movie') {
-      root.classList.add('charge-playing')
-      window.scrollTo({ top: 0, behavior: 'instant' })
+    const onScroll = () => {
+      // Let anchor links and Tab reach content beyond the intro.
+      if (window.scrollY > 0) finish()
     }
-    window.addEventListener('scroll', handleScroll, { passive: true })
+    const onRestore = (event: PageTransitionEvent) => {
+      if (event.persisted) finish()
+    }
+    // Lock before the first gesture so no frame exposes the following section.
+    root.classList.add('charge-playing')
+    window.addEventListener('wheel', onWheel, { passive: true })
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('pageshow', onRestore)
+    motion.addEventListener('change', finish)
     return () => {
-      window.removeEventListener('scroll', handleScroll)
       root.classList.remove('charge-playing')
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('pageshow', onRestore)
+      motion.removeEventListener('change', finish)
     }
-  }, [phase, finish])
-
-  const play = useCallback(() => {
-    const movie = film.current
-    if (!movie) return
-    setWaiting(true)
-    void movie.play().catch(error => {
-      if (error.name === 'AbortError') return
-      if (error.name === 'NotAllowedError') {
-        setWaiting(false)
-        setPaused(true)
-      } else finish()
-    })
-  }, [finish])
+  }, [showCopy, finish])
 
   useEffect(() => {
-    if (phase === 'movie') play()
-  }, [phase, play])
+    const movie = film.current
+    if (!movie || phase !== 'movie') return
+    const play = () => {
+      if (!document.hidden && movie.paused && !movie.ended) void movie.play().catch(finish)
+    }
+    play()
+    document.addEventListener('visibilitychange', play)
+    return () => document.removeEventListener('visibilitychange', play)
+  }, [phase, finish])
+
+  function handleTap(event: MouseEvent<HTMLDivElement>) {
+    if (event.detail === 0) return
+    const { timeStamp: time, clientX: x, clientY: y } = event
+    const last = lastTap.current
+    if (last && time - last.time < 400 && Math.hypot(x - last.x, y - last.y) < 40) {
+      finish()
+    }
+    lastTap.current = { time, x, y }
+  }
 
   function updateFrame(movie: HTMLVideoElement) {
     if (!stage.current || !Number.isFinite(movie.duration)) return
@@ -147,43 +182,37 @@ export default function ChargingIntro() {
     const [position, height] = focusAt(movie.currentTime - 2.6)
     stage.current.style.setProperty('--focus', position + '%')
     stage.current.style.setProperty('--shot', height + 'vw')
-    stage.current.style.setProperty('--progress', String(movie.currentTime / movie.duration))
   }
 
   return (
     <section className="charge-track" data-phase={phase} aria-label="ChargeSense AI">
-      <div ref={stage} className="charge-stage" data-reveal={showCopy}>
+      <div ref={stage} className="charge-stage" data-reveal={showCopy}
+        onClick={showCopy ? undefined : handleTap}
+        onTouchStart={event => {
+          swipeStart.current = phase === 'welcome' && event.touches.length === 1 ? event.touches[0].clientY : null
+        }}
+        onTouchMove={event => {
+          if (swipeStart.current !== null && swipeStart.current - event.touches[0].clientY > 12) {
+            swipeStart.current = null
+            setPhase('movie')
+          }
+        }}>
         <div className="charge-scene" aria-hidden="true">
           {phase === 'movie' && (
             <video ref={film} className="charge-film" muted playsInline disablePictureInPicture
               src={source}
               onTimeUpdate={event => updateFrame(event.currentTarget)}
-              onPlaying={() => { setPaused(false); setWaiting(false) }}
-              onPause={() => { setPaused(true); setWaiting(false) }}
-              onWaiting={() => setWaiting(true)} onEnded={finish} onError={finish} />
+              onPlaying={() => setPlaying(true)} onEnded={finish} onError={finish} />
           )}
           {phase !== 'welcome' && <ChargingStill />}
         </div>
         <div className="charge-shade" aria-hidden="true" />
-        {phase === 'welcome' && <>
+        {!showCopy && !playing && <>
           <Welcome />
           <button type="button" className="charge-scroll" onClick={() => setPhase('movie')}>
             Scroll to play <ChevronsDown size={24} />
           </button>
         </>}
-        {!showCopy && <div className="charge-controls">
-          {phase === 'movie' && <>
-            <button type="button" onClick={() => paused ? play() : film.current?.pause()}>
-              {paused ? <Play size={16} /> : <Pause size={16} />}
-              {paused ? 'Play' : waiting ? 'Loading…' : 'Pause'}
-            </button>
-            <div className="charge-line"><i /></div>
-          </>}
-          <button type="button" className="charge-skip" onClick={() => {
-            finish()
-            requestAnimationFrame(() => title.current?.focus({ preventScroll: true }))
-          }}>Skip intro <ChevronsDown size={16} /></button>
-        </div>}
         <div className="charge-content" inert={!showCopy}>
           <div className="charge-kicker"><i /> Indore · MPPKVVCL Smart Grid</div>
           <h1 ref={title} tabIndex={-1} className="font-space">
