@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
-import connectToDatabase from './db';
-import User from '../_models/User';
+import connectToDatabase from './db.js';
+import User from '../_models/User.js';
 
 export type AppRole = 'user' | 'station_manager';
 

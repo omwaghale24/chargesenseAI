@@ -1,9 +1,9 @@
-import connectToDatabase from '../_utils/db';
-import TariffRecord from '../_models/TariffRecord';
-import Station from '../_models/Station';
-import Booking from '../_models/Booking';
-import Feeder from '../_models/Feeder';
-import { computeRlDynamicTariffs, getCsvHourlyBaseLoad } from '../_utils/modelAdapters';
+import connectToDatabase from '../_utils/db.js';
+import TariffRecord from '../_models/TariffRecord.js';
+import Station from '../_models/Station.js';
+import Booking from '../_models/Booking.js';
+import Feeder from '../_models/Feeder.js';
+import { computeRlDynamicTariffs, getCsvHourlyBaseLoad } from '../_utils/modelAdapters.js';
 
 export default async function handler(req: any, res: any) {
   await connectToDatabase();

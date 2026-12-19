@@ -1,10 +1,10 @@
-import connectToDatabase from '../_utils/db';
-import Booking from '../_models/Booking';
+import connectToDatabase from '../_utils/db.js';
+import Booking from '../_models/Booking.js';
 import {
   computeSimulatedMeter,
   expireNoShowBookings,
   finalizeSessionAndInvoice,
-} from '../_utils/bookingLifecycle';
+} from '../_utils/bookingLifecycle.js';
 
 export default async function handler(req: any, res: any) {
   await connectToDatabase();

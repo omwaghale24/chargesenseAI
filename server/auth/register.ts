@@ -1,4 +1,4 @@
-import driverSync from './driver-sync';
+import driverSync from './driver-sync.js';
 
 export default async function handler(req: any, res: any) {
   const body = req.body ?? {};

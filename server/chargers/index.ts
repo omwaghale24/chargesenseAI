@@ -1,8 +1,8 @@
-import connectToDatabase from '../_utils/db';
-import Charger from '../_models/Charger';
-import Booking from '../_models/Booking';
-import Station from '../_models/Station';
-import { requireRole } from '../_utils/auth';
+import connectToDatabase from '../_utils/db.js';
+import Charger from '../_models/Charger.js';
+import Booking from '../_models/Booking.js';
+import Station from '../_models/Station.js';
+import { requireRole } from '../_utils/auth.js';
 
 export default async function handler(req: any, res: any) {
   await connectToDatabase();

@@ -1,10 +1,10 @@
-import connectToDatabase from '../_utils/db';
-import Booking from '../_models/Booking';
-import Station from '../_models/Station';
-import Charger from '../_models/Charger';
-import BookingPause from '../_models/BookingPause';
-import { requireRole } from '../_utils/auth';
-import { expireNoShowBookings, hashBoundOtp } from '../_utils/bookingLifecycle';
+import connectToDatabase from '../_utils/db.js';
+import Booking from '../_models/Booking.js';
+import Station from '../_models/Station.js';
+import Charger from '../_models/Charger.js';
+import BookingPause from '../_models/BookingPause.js';
+import { requireRole } from '../_utils/auth.js';
+import { expireNoShowBookings, hashBoundOtp } from '../_utils/bookingLifecycle.js';
 
 const MAX_OTP_ATTEMPTS = 5;
 

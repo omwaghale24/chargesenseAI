@@ -1,6 +1,6 @@
-import connectToDatabase from '../_utils/db';
-import Article from '../_models/Article';
-import { requireRole } from '../_utils/auth';
+import connectToDatabase from '../_utils/db.js';
+import Article from '../_models/Article.js';
+import { requireRole } from '../_utils/auth.js';
 
 const INITIAL_ARTICLES = [
   {

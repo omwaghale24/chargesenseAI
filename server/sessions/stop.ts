@@ -1,7 +1,7 @@
-import connectToDatabase from '../_utils/db';
-import Booking from '../_models/Booking';
-import { requireRole } from '../_utils/auth';
-import { finalizeSessionAndInvoice } from '../_utils/bookingLifecycle';
+import connectToDatabase from '../_utils/db.js';
+import Booking from '../_models/Booking.js';
+import { requireRole } from '../_utils/auth.js';
+import { finalizeSessionAndInvoice } from '../_utils/bookingLifecycle.js';
 
 export default async function handler(req: any, res: any) {
   await connectToDatabase();

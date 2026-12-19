@@ -1,9 +1,9 @@
 import bcrypt from 'bcryptjs';
-import connectToDatabase from '../_utils/db';
-import ManagerLogin from '../_models/ManagerLogin';
-import User from '../_models/User';
-import Station from '../_models/Station';
-import { signAppToken, requireRole } from '../_utils/auth';
+import connectToDatabase from '../_utils/db.js';
+import ManagerLogin from '../_models/ManagerLogin.js';
+import User from '../_models/User.js';
+import Station from '../_models/Station.js';
+import { signAppToken, requireRole } from '../_utils/auth.js';
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');

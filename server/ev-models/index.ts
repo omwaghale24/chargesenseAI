@@ -1,5 +1,5 @@
-import connectToDatabase from '../_utils/db';
-import EvModel from '../_models/EvModel';
+import connectToDatabase from '../_utils/db.js';
+import EvModel from '../_models/EvModel.js';
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -1,10 +1,10 @@
-import connectToDatabase from '../_utils/db';
-import Station from '../_models/Station';
-import User from '../_models/User';
-import Charger from '../_models/Charger';
-import Booking from '../_models/Booking';
-import { requireRole } from '../_utils/auth';
-import { getGnnNodes } from '../_utils/modelAdapters';
+import connectToDatabase from '../_utils/db.js';
+import Station from '../_models/Station.js';
+import User from '../_models/User.js';
+import Charger from '../_models/Charger.js';
+import Booking from '../_models/Booking.js';
+import { requireRole } from '../_utils/auth.js';
+import { getGnnNodes } from '../_utils/modelAdapters.js';
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

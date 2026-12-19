@@ -1,6 +1,6 @@
-import connectToDatabase from '../_utils/db';
-import User from '../_models/User';
-import { requireAuth } from '../_utils/auth';
+import connectToDatabase from '../_utils/db.js';
+import User from '../_models/User.js';
+import { requireAuth } from '../_utils/auth.js';
 
 export default async function handler(req: any, res: any) {
   await connectToDatabase();

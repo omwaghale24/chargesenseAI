@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs';
-import connectToDatabase from '../_utils/db';
-import User from '../_models/User';
-import DriverLogin from '../_models/DriverLogin';
-import { signAppToken } from '../_utils/auth';
+import connectToDatabase from '../_utils/db.js';
+import User from '../_models/User.js';
+import DriverLogin from '../_models/DriverLogin.js';
+import { signAppToken } from '../_utils/auth.js';
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {

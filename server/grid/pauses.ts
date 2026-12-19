@@ -1,6 +1,6 @@
-import connectToDatabase from '../_utils/db';
-import BookingPause from '../_models/BookingPause';
-import { requireRole } from '../_utils/auth';
+import connectToDatabase from '../_utils/db.js';
+import BookingPause from '../_models/BookingPause.js';
+import { requireRole } from '../_utils/auth.js';
 
 export default async function handler(req: any, res: any) {
   await connectToDatabase();

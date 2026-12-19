@@ -1,8 +1,8 @@
-import connectToDatabase from '../_utils/db';
-import Proposal from '../_models/Proposal';
-import ProposalLike from '../_models/ProposalLike';
-import { verifyRequestAuth } from '../_utils/auth';
-import { evaluateProposalWithGnn } from '../_utils/modelAdapters';
+import connectToDatabase from '../_utils/db.js';
+import Proposal from '../_models/Proposal.js';
+import ProposalLike from '../_models/ProposalLike.js';
+import { verifyRequestAuth } from '../_utils/auth.js';
+import { evaluateProposalWithGnn } from '../_utils/modelAdapters.js';
 
 export default async function handler(req: any, res: any) {
   if (req.method === 'GET') {

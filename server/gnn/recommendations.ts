@@ -1,6 +1,6 @@
-import connectToDatabase from '../_utils/db';
-import GnnRecommendation from '../_models/GnnRecommendation';
-import { getGnnNodes } from '../_utils/modelAdapters';
+import connectToDatabase from '../_utils/db.js';
+import GnnRecommendation from '../_models/GnnRecommendation.js';
+import { getGnnNodes } from '../_utils/modelAdapters.js';
 
 export default async function handler(req: any, res: any) {
   await connectToDatabase();

@@ -1,4 +1,4 @@
-import { dispatchApi } from '../server/router';
+import { dispatchApi } from '../server/router.js';
 
 export default async function handler(req: any, res: any) {
   const path = new URL(req.url || '/', 'http://localhost').pathname.replace(/\/$/, '');

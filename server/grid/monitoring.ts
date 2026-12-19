@@ -1,11 +1,11 @@
-import connectToDatabase from '../_utils/db';
-import Feeder from '../_models/Feeder';
-import GridLoadReading from '../_models/GridLoadReading';
-import GridAlert from '../_models/GridAlert';
-import Booking from '../_models/Booking';
-import BookingPause from '../_models/BookingPause';
-import { requireRole } from '../_utils/auth';
-import { getCsvHourlyBaseLoad, runPiLstmForecast } from '../_utils/modelAdapters';
+import connectToDatabase from '../_utils/db.js';
+import Feeder from '../_models/Feeder.js';
+import GridLoadReading from '../_models/GridLoadReading.js';
+import GridAlert from '../_models/GridAlert.js';
+import Booking from '../_models/Booking.js';
+import BookingPause from '../_models/BookingPause.js';
+import { requireRole } from '../_utils/auth.js';
+import { getCsvHourlyBaseLoad, runPiLstmForecast } from '../_utils/modelAdapters.js';
 
 async function ensureDefaultFeeder() {
   return Feeder.findOneAndUpdate(

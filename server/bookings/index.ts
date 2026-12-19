@@ -1,18 +1,18 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
-import connectToDatabase from '../_utils/db';
-import Booking from '../_models/Booking';
-import Station from '../_models/Station';
-import Charger from '../_models/Charger';
-import BookingPause from '../_models/BookingPause';
-import TariffRecord from '../_models/TariffRecord';
-import { requireAuth, verifyRequestAuth } from '../_utils/auth';
+import connectToDatabase from '../_utils/db.js';
+import Booking from '../_models/Booking.js';
+import Station from '../_models/Station.js';
+import Charger from '../_models/Charger.js';
+import BookingPause from '../_models/BookingPause.js';
+import TariffRecord from '../_models/TariffRecord.js';
+import { requireAuth, verifyRequestAuth } from '../_utils/auth.js';
 import {
   computeSimulatedMeter,
   expireNoShowBookings,
   finalizeSessionAndInvoice,
   hashBoundOtp,
-} from '../_utils/bookingLifecycle';
+} from '../_utils/bookingLifecycle.js';
 
 export default async function handler(req: any, res: any) {
   await connectToDatabase();

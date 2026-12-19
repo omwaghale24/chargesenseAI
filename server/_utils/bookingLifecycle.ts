@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
-import Booking from '../_models/Booking';
-import Invoice from '../_models/Invoice';
+import Booking from '../_models/Booking.js';
+import Invoice from '../_models/Invoice.js';
 
 function getOtpSecret() {
   return process.env.JWT_SECRET || process.env.CLERK_SECRET_KEY || 'chargesense-otp-binding-secret';

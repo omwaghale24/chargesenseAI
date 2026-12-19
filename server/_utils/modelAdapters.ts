@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import gnnSitingResults from '../../src/data/gnn_siting_results.json';
-import piModel from '../../src/data/pinn_lstm_model_weights.json';
-import rlSchedule from '../../src/data/rl_optimal_tariff_schedule.json';
+import gnnSitingResults from '../../src/data/gnn_siting_results.json' with { type: 'json' };
+import piModel from '../../src/data/pinn_lstm_model_weights.json' with { type: 'json' };
+import rlSchedule from '../../src/data/rl_optimal_tariff_schedule.json' with { type: 'json' };
 
 type Matrix = number[][];
 type Vector = number[];
