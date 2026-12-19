@@ -1,0 +1,141 @@
+{
+  "model_id": "V2G-Degrade-v1",
+  "model_name": "Electrochemical Battery Lifecycle & V2G Arbitrage Engine",
+  "lifecycle_years": 10,
+  "metrics": {
+    "10yr_retained_soh_lfp_pct": 93.2,
+    "10yr_net_arbitrage_surplus_lfp_lakhs": 13.21,
+    "10yr_retained_soh_nmc_pct": 89.5,
+    "10yr_net_arbitrage_surplus_nmc_lakhs": 12.84,
+    "break_even_year": 1
+  },
+  "lfp_yearly_progression": [
+    {
+      "year": 0,
+      "soh_pct": 100.0,
+      "gross_revenue_lakhs": 0.0,
+      "degradation_cost_lakhs": 0.0,
+      "net_profit_lakhs": 0.0
+    },
+    {
+      "year": 1,
+      "soh_pct": 99.3,
+      "gross_revenue_lakhs": 1.36,
+      "degradation_cost_lakhs": 0.04,
+      "net_profit_lakhs": 1.32
+    },
+    {
+      "year": 2,
+      "soh_pct": 98.6,
+      "gross_revenue_lakhs": 2.72,
+      "degradation_cost_lakhs": 0.08,
+      "net_profit_lakhs": 2.64
+    },
+    {
+      "year": 3,
+      "soh_pct": 97.9,
+      "gross_revenue_lakhs": 4.08,
+      "degradation_cost_lakhs": 0.12,
+      "net_profit_lakhs": 3.96
+    },
+    {
+      "year": 4,
+      "soh_pct": 97.3,
+      "gross_revenue_lakhs": 5.44,
+      "degradation_cost_lakhs": 0.16,
+      "net_profit_lakhs": 5.28
+    },
+    {
+      "year": 5,
+      "soh_pct": 96.6,
+      "gross_revenue_lakhs": 6.79,
+      "degradation_cost_lakhs": 0.19,
+      "net_profit_lakhs": 6.6
+    },
+    {
+      "year": 6,
+      "soh_pct": 95.9,
+      "gross_revenue_lakhs": 8.15,
+      "degradation_cost_lakhs": 0.23,
+      "net_profit_lakhs": 7.92
+    },
+    {
+      "year": 7,
+      "soh_pct": 95.2,
+      "gross_revenue_lakhs": 9.51,
+      "degradation_cost_lakhs": 0.27,
+      "net_profit_lakhs": 9.24
+    },
+    {
+      "year": 8,
+      "soh_pct": 94.5,
+      "gross_revenue_lakhs": 10.87,
+      "degradation_cost_lakhs": 0.31,
+      "net_profit_lakhs": 10.56
+    },
+    {
+      "year": 9,
+      "soh_pct": 93.8,
+      "gross_revenue_lakhs": 12.23,
+      "degradation_cost_lakhs": 0.34,
+      "net_profit_lakhs": 11.88
+    },
+    {
+      "year": 10,
+      "soh_pct": 93.2,
+      "gross_revenue_lakhs": 13.59,
+      "degradation_cost_lakhs": 0.38,
+      "net_profit_lakhs": 13.21
+    }
+  ],
+  "fleet_cross_evaluation": [
+    {
+      "brand": "Tata Motors",
+      "model_name": "Curvv EV 55 (Standard)",
+      "battery_kwh": 55.6,
+      "chemistry": "LFP (Lithium Iron Phosphate)",
+      "10yr_net_profit_lakhs": 12.46,
+      "10yr_retained_soh_pct": 93.6
+    },
+    {
+      "brand": "Tata Motors",
+      "model_name": "Nexon EV Long Range 45 (Standard)",
+      "battery_kwh": 46.3,
+      "chemistry": "LFP (Lithium Iron Phosphate)",
+      "10yr_net_profit_lakhs": 10.38,
+      "10yr_retained_soh_pct": 93.6
+    },
+    {
+      "brand": "MG Motor",
+      "model_name": "Windsor EV 38 (Standard)",
+      "battery_kwh": 41.9,
+      "chemistry": "LFP Blade Battery",
+      "10yr_net_profit_lakhs": 9.39,
+      "10yr_retained_soh_pct": 93.6
+    },
+    {
+      "brand": "BYD",
+      "model_name": "Atto 3 60.48 (Standard)",
+      "battery_kwh": 64.9,
+      "chemistry": "BYD Blade LFP Cell",
+      "10yr_net_profit_lakhs": 14.54,
+      "10yr_retained_soh_pct": 93.6
+    },
+    {
+      "brand": "Mahindra",
+      "model_name": "XUV400 EL Pro (Standard)",
+      "battery_kwh": 42.2,
+      "chemistry": "NMC (Nickel Manganese)",
+      "10yr_net_profit_lakhs": 9.19,
+      "10yr_retained_soh_pct": 89.7
+    },
+    {
+      "brand": "Ola Electric",
+      "model_name": "S1 Pro Gen 2 (Standard)",
+      "battery_kwh": 4.0,
+      "chemistry": "NMC-811 High Density",
+      "10yr_net_profit_lakhs": 0.87,
+      "10yr_retained_soh_pct": 89.7
+    }
+  ]
+}

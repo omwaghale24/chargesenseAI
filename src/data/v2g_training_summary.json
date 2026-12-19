@@ -1,0 +1,87 @@
+{
+  "model_id": "V2G-Degrade-v1",
+  "lifecycle_years": 10,
+  "annual_v2g_cycles": 365,
+  "final_10yr_soh_pct": 98.9,
+  "10yr_net_surplus_lakhs": 13.89,
+  "break_even_year": 1.5,
+  "yearly_progression": [
+    {
+      "year": 0,
+      "soh_pct": 100.0,
+      "cum_gross_lakhs": 0.0,
+      "cum_deg_cost_lakhs": 0.0,
+      "cum_net_surplus_lakhs": 0.0
+    },
+    {
+      "year": 1,
+      "soh_pct": 99.9,
+      "cum_gross_lakhs": 1.4,
+      "cum_deg_cost_lakhs": 0.01,
+      "cum_net_surplus_lakhs": 1.39
+    },
+    {
+      "year": 2,
+      "soh_pct": 99.8,
+      "cum_gross_lakhs": 2.79,
+      "cum_deg_cost_lakhs": 0.01,
+      "cum_net_surplus_lakhs": 2.78
+    },
+    {
+      "year": 3,
+      "soh_pct": 99.7,
+      "cum_gross_lakhs": 4.19,
+      "cum_deg_cost_lakhs": 0.02,
+      "cum_net_surplus_lakhs": 4.17
+    },
+    {
+      "year": 4,
+      "soh_pct": 99.6,
+      "cum_gross_lakhs": 5.58,
+      "cum_deg_cost_lakhs": 0.02,
+      "cum_net_surplus_lakhs": 5.56
+    },
+    {
+      "year": 5,
+      "soh_pct": 99.5,
+      "cum_gross_lakhs": 6.98,
+      "cum_deg_cost_lakhs": 0.03,
+      "cum_net_surplus_lakhs": 6.95
+    },
+    {
+      "year": 6,
+      "soh_pct": 99.4,
+      "cum_gross_lakhs": 8.38,
+      "cum_deg_cost_lakhs": 0.04,
+      "cum_net_surplus_lakhs": 8.34
+    },
+    {
+      "year": 7,
+      "soh_pct": 99.3,
+      "cum_gross_lakhs": 9.77,
+      "cum_deg_cost_lakhs": 0.04,
+      "cum_net_surplus_lakhs": 9.73
+    },
+    {
+      "year": 8,
+      "soh_pct": 99.1,
+      "cum_gross_lakhs": 11.17,
+      "cum_deg_cost_lakhs": 0.05,
+      "cum_net_surplus_lakhs": 11.12
+    },
+    {
+      "year": 9,
+      "soh_pct": 99.0,
+      "cum_gross_lakhs": 12.57,
+      "cum_deg_cost_lakhs": 0.06,
+      "cum_net_surplus_lakhs": 12.51
+    },
+    {
+      "year": 10,
+      "soh_pct": 98.9,
+      "cum_gross_lakhs": 13.96,
+      "cum_deg_cost_lakhs": 0.07,
+      "cum_net_surplus_lakhs": 13.89
+    }
+  ]
+}

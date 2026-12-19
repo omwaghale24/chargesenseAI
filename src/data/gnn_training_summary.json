@@ -1,0 +1,110 @@
+{
+  "model_id": "GNN-Place-v3",
+  "architecture": "3-Layer Graph Convolutional Network (GCN)",
+  "num_nodes": 8,
+  "num_edges": 34,
+  "spatial_laplacian_type": "Symmetric Normalized (Kipf & Welling)",
+  "ranked_sites": [
+    {
+      "pincode": "MP-IND-452018",
+      "area_name": "Super Corridor / TCS SEZ",
+      "latitude": 22.7794,
+      "longitude": 75.8214,
+      "peak_demand_mw": 15.8,
+      "transformer_capacity_mw": 22.0,
+      "available_headroom_mw": 6.2,
+      "ev_adoption_index": 0.98,
+      "gnn_placement_score": 60.0,
+      "priority_tier": "Tier 3 (Suburban Corridors)"
+    },
+    {
+      "pincode": "MP-IND-452010",
+      "area_name": "Vijay Nagar / Scheme 54",
+      "latitude": 22.7533,
+      "longitude": 75.8937,
+      "peak_demand_mw": 14.2,
+      "transformer_capacity_mw": 18.5,
+      "available_headroom_mw": 4.3,
+      "ev_adoption_index": 0.95,
+      "gnn_placement_score": 58.2,
+      "priority_tier": "Tier 3 (Suburban Corridors)"
+    },
+    {
+      "pincode": "MP-IND-452016",
+      "area_name": "Palasia / Old Palasia",
+      "latitude": 22.7244,
+      "longitude": 75.8839,
+      "peak_demand_mw": 9.6,
+      "transformer_capacity_mw": 13.0,
+      "available_headroom_mw": 3.4,
+      "ev_adoption_index": 0.91,
+      "gnn_placement_score": 57.5,
+      "priority_tier": "Tier 3 (Suburban Corridors)"
+    },
+    {
+      "pincode": "MP-IND-452001",
+      "area_name": "Rajwada / MG Road",
+      "latitude": 22.7196,
+      "longitude": 75.8577,
+      "peak_demand_mw": 8.4,
+      "transformer_capacity_mw": 12.0,
+      "available_headroom_mw": 3.6,
+      "ev_adoption_index": 0.88,
+      "gnn_placement_score": 57.4,
+      "priority_tier": "Tier 3 (Suburban Corridors)"
+    },
+    {
+      "pincode": "MP-IND-452011",
+      "area_name": "Rau / Bypass Corridors",
+      "latitude": 22.6288,
+      "longitude": 75.8052,
+      "peak_demand_mw": 6.5,
+      "transformer_capacity_mw": 11.0,
+      "available_headroom_mw": 4.5,
+      "ev_adoption_index": 0.79,
+      "gnn_placement_score": 56.9,
+      "priority_tier": "Tier 3 (Suburban Corridors)"
+    },
+    {
+      "pincode": "MP-IND-452008",
+      "area_name": "Bhawarkua / AB Road",
+      "latitude": 22.6926,
+      "longitude": 75.8676,
+      "peak_demand_mw": 11.0,
+      "transformer_capacity_mw": 14.0,
+      "available_headroom_mw": 3.0,
+      "ev_adoption_index": 0.82,
+      "gnn_placement_score": 53.9,
+      "priority_tier": "Tier 3 (Suburban Corridors)"
+    },
+    {
+      "pincode": "MP-IND-452009",
+      "area_name": "Annapurna / Sudama Nagar",
+      "latitude": 22.6987,
+      "longitude": 75.8361,
+      "peak_demand_mw": 7.8,
+      "transformer_capacity_mw": 10.5,
+      "available_headroom_mw": 2.7,
+      "ev_adoption_index": 0.74,
+      "gnn_placement_score": 52.3,
+      "priority_tier": "Tier 3 (Suburban Corridors)"
+    },
+    {
+      "pincode": "MP-IND-452005",
+      "area_name": "Pologround Industrial",
+      "latitude": 22.741,
+      "longitude": 75.845,
+      "peak_demand_mw": 18.0,
+      "transformer_capacity_mw": 24.0,
+      "available_headroom_mw": 6.0,
+      "ev_adoption_index": 0.65,
+      "gnn_placement_score": 49.5,
+      "priority_tier": "Tier 3 (Suburban Corridors)"
+    }
+  ],
+  "metrics": {
+    "demand_coverage_gain_pct": 28.6,
+    "grid_headroom_safety_index": 94.2,
+    "overload_risk_reduction_pct": 87.6
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "scoring_weights": {
+    "solar_irradiance_ghi": 0.35,
+    "rooftop_potential": 0.25,
+    "ev_demand_overlap": 0.25,
+    "grid_dependency_reduction": 0.15
+  },
+  "formula": "0.35*GHI + 0.25*Roof + 0.25*EV + 0.15*GridReduc"
+}

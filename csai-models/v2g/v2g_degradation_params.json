@@ -1,0 +1,15 @@
+{
+  "model_id": "V2G-Degrade-v1",
+  "supported_chemistries": [
+    "LFP (LiFePO4)",
+    "NMC-811"
+  ],
+  "lfp_cycle_wear_coefficient": 0.00035,
+  "nmc_cycle_wear_coefficient": 0.00075,
+  "dod_exponent": 1.6,
+  "c_rate_exponent": 0.4,
+  "peak_export_tariff_inr": 18.0,
+  "off_peak_recharge_tariff_inr": 5.8,
+  "pack_replacement_cost_usd_kwh": 120.0,
+  "usd_to_inr_rate": 83.5
+}

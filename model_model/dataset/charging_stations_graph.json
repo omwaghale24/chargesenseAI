@@ -1,0 +1,332 @@
+{
+  "nodes": [
+    {
+      "id": "MP-IND-452001",
+      "name": "Rajwada / MG Road",
+      "lat": 22.7196,
+      "lon": 75.8577,
+      "peakMW": 8.4,
+      "capacityMW": 12.0,
+      "evIndex": 0.88,
+      "land_cost_inr_per_sqft": 18000.0,
+      "land_cost_inr_per_sqm": 193750.0
+    },
+    {
+      "id": "MP-IND-452010",
+      "name": "Vijay Nagar / Scheme 54",
+      "lat": 22.7533,
+      "lon": 75.8937,
+      "peakMW": 14.2,
+      "capacityMW": 18.5,
+      "evIndex": 0.95,
+      "land_cost_inr_per_sqft": 14500.0,
+      "land_cost_inr_per_sqm": 156077.0
+    },
+    {
+      "id": "MP-IND-452008",
+      "name": "Bhawarkua / AB Road",
+      "lat": 22.6926,
+      "lon": 75.8676,
+      "peakMW": 11.0,
+      "capacityMW": 14.0,
+      "evIndex": 0.82,
+      "land_cost_inr_per_sqft": 12000.0,
+      "land_cost_inr_per_sqm": 129167.0
+    },
+    {
+      "id": "MP-IND-452009",
+      "name": "Annapurna / Sudama Nagar",
+      "lat": 22.6987,
+      "lon": 75.8361,
+      "peakMW": 7.8,
+      "capacityMW": 10.5,
+      "evIndex": 0.74,
+      "land_cost_inr_per_sqft": 11000.0,
+      "land_cost_inr_per_sqm": 118403.0
+    },
+    {
+      "id": "MP-IND-452016",
+      "name": "Palasia / Old Palasia",
+      "lat": 22.7244,
+      "lon": 75.8839,
+      "peakMW": 9.6,
+      "capacityMW": 13.0,
+      "evIndex": 0.91,
+      "land_cost_inr_per_sqft": 16000.0,
+      "land_cost_inr_per_sqm": 172222.0
+    },
+    {
+      "id": "MP-IND-452011",
+      "name": "Rau / Bypass Corridors",
+      "lat": 22.6288,
+      "lon": 75.8052,
+      "peakMW": 6.5,
+      "capacityMW": 11.0,
+      "evIndex": 0.79,
+      "land_cost_inr_per_sqft": 7000.0,
+      "land_cost_inr_per_sqm": 75347.0
+    },
+    {
+      "id": "MP-IND-452018",
+      "name": "Super Corridor / TCS SEZ",
+      "lat": 22.7794,
+      "lon": 75.8214,
+      "peakMW": 15.8,
+      "capacityMW": 22.0,
+      "evIndex": 0.98,
+      "land_cost_inr_per_sqft": 8500.0,
+      "land_cost_inr_per_sqm": 91493.0
+    },
+    {
+      "id": "MP-IND-452005",
+      "name": "Pologround Industrial",
+      "lat": 22.741,
+      "lon": 75.845,
+      "peakMW": 18.0,
+      "capacityMW": 24.0,
+      "evIndex": 0.65,
+      "land_cost_inr_per_sqft": 9500.0,
+      "land_cost_inr_per_sqm": 102257.0
+    }
+  ],
+  "edges": [
+    {
+      "source": "MP-IND-452001",
+      "target": "MP-IND-452010",
+      "distance_km": 5.47,
+      "line_impedance_ohm": 0.985,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452001",
+      "target": "MP-IND-452008",
+      "distance_km": 3.19,
+      "line_impedance_ohm": 0.575,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452001",
+      "target": "MP-IND-452009",
+      "distance_km": 3.34,
+      "line_impedance_ohm": 0.601,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452001",
+      "target": "MP-IND-452016",
+      "distance_km": 2.96,
+      "line_impedance_ohm": 0.532,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452001",
+      "target": "MP-IND-452018",
+      "distance_km": 7.77,
+      "line_impedance_ohm": 1.398,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452001",
+      "target": "MP-IND-452005",
+      "distance_km": 2.76,
+      "line_impedance_ohm": 0.497,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452010",
+      "target": "MP-IND-452001",
+      "distance_km": 5.47,
+      "line_impedance_ohm": 0.985,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452010",
+      "target": "MP-IND-452008",
+      "distance_km": 7.33,
+      "line_impedance_ohm": 1.32,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452010",
+      "target": "MP-IND-452016",
+      "distance_km": 3.39,
+      "line_impedance_ohm": 0.61,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452010",
+      "target": "MP-IND-452005",
+      "distance_km": 5.58,
+      "line_impedance_ohm": 1.004,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452008",
+      "target": "MP-IND-452001",
+      "distance_km": 3.19,
+      "line_impedance_ohm": 0.575,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452008",
+      "target": "MP-IND-452010",
+      "distance_km": 7.33,
+      "line_impedance_ohm": 1.32,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452008",
+      "target": "MP-IND-452009",
+      "distance_km": 3.56,
+      "line_impedance_ohm": 0.641,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452008",
+      "target": "MP-IND-452016",
+      "distance_km": 3.97,
+      "line_impedance_ohm": 0.714,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452008",
+      "target": "MP-IND-452005",
+      "distance_km": 5.93,
+      "line_impedance_ohm": 1.067,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452009",
+      "target": "MP-IND-452001",
+      "distance_km": 3.34,
+      "line_impedance_ohm": 0.601,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452009",
+      "target": "MP-IND-452008",
+      "distance_km": 3.56,
+      "line_impedance_ohm": 0.641,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452009",
+      "target": "MP-IND-452016",
+      "distance_km": 6.02,
+      "line_impedance_ohm": 1.084,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452009",
+      "target": "MP-IND-452011",
+      "distance_km": 8.48,
+      "line_impedance_ohm": 1.527,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452009",
+      "target": "MP-IND-452005",
+      "distance_km": 4.8,
+      "line_impedance_ohm": 0.864,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452016",
+      "target": "MP-IND-452001",
+      "distance_km": 2.96,
+      "line_impedance_ohm": 0.532,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452016",
+      "target": "MP-IND-452010",
+      "distance_km": 3.39,
+      "line_impedance_ohm": 0.61,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452016",
+      "target": "MP-IND-452008",
+      "distance_km": 3.97,
+      "line_impedance_ohm": 0.714,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452016",
+      "target": "MP-IND-452009",
+      "distance_km": 6.02,
+      "line_impedance_ohm": 1.084,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452016",
+      "target": "MP-IND-452005",
+      "distance_km": 4.69,
+      "line_impedance_ohm": 0.845,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452011",
+      "target": "MP-IND-452009",
+      "distance_km": 8.48,
+      "line_impedance_ohm": 1.527,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452018",
+      "target": "MP-IND-452001",
+      "distance_km": 7.77,
+      "line_impedance_ohm": 1.398,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452018",
+      "target": "MP-IND-452005",
+      "distance_km": 5.0,
+      "line_impedance_ohm": 0.901,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452005",
+      "target": "MP-IND-452001",
+      "distance_km": 2.76,
+      "line_impedance_ohm": 0.497,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452005",
+      "target": "MP-IND-452010",
+      "distance_km": 5.58,
+      "line_impedance_ohm": 1.004,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452005",
+      "target": "MP-IND-452008",
+      "distance_km": 5.93,
+      "line_impedance_ohm": 1.067,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452005",
+      "target": "MP-IND-452009",
+      "distance_km": 4.8,
+      "line_impedance_ohm": 0.864,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452005",
+      "target": "MP-IND-452016",
+      "distance_km": 4.69,
+      "line_impedance_ohm": 0.845,
+      "max_feeder_capacity_mw": 15.0
+    },
+    {
+      "source": "MP-IND-452005",
+      "target": "MP-IND-452018",
+      "distance_km": 5.0,
+      "line_impedance_ohm": 0.901,
+      "max_feeder_capacity_mw": 15.0
+    }
+  ]
+}

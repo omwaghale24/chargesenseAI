@@ -1,0 +1,214 @@
+{
+  "model_name": "DQN-Tariff-v3",
+  "algorithm": "Double DQN",
+  "dataset_feeder": "indore_feeder_load_2024.csv",
+  "dataset_solar": "malwa_solar_irradiance_hourly.csv",
+  "transformer_kva": 950,
+  "thermal_limit_kw": 902.5,
+  "episodes": 1200,
+  "gamma": 0.99,
+  "price_elasticity": 0.6,
+  "final_episode_reward": 190.91,
+  "peak_30ep_reward": 189.94,
+  "heldout_days": 55,
+  "heldout_overload_hours_unmanaged": 90,
+  "heldout_overload_hours_rl": 25,
+  "heldout_mean_peak_kw_unmanaged": 974.3,
+  "heldout_mean_peak_kw_rl": 902.8,
+  "heldout_mean_unserved_ev_kwh_per_day": 2.4,
+  "avg_driver_savings_pct_discounted_hours": 33.8,
+  "schedule_24h": [
+    {
+      "hour": 0,
+      "time_slot": "00:00",
+      "natural_load_kw": 358.6,
+      "shifted_load_kw": 358.6,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 1,
+      "time_slot": "01:00",
+      "natural_load_kw": 359.1,
+      "shifted_load_kw": 359.1,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 2,
+      "time_slot": "02:00",
+      "natural_load_kw": 360.9,
+      "shifted_load_kw": 360.9,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 3,
+      "time_slot": "03:00",
+      "natural_load_kw": 358.9,
+      "shifted_load_kw": 358.9,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 4,
+      "time_slot": "04:00",
+      "natural_load_kw": 358.3,
+      "shifted_load_kw": 358.3,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 5,
+      "time_slot": "05:00",
+      "natural_load_kw": 360.3,
+      "shifted_load_kw": 360.3,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 6,
+      "time_slot": "06:00",
+      "natural_load_kw": 361.0,
+      "shifted_load_kw": 361.0,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 7,
+      "time_slot": "07:00",
+      "natural_load_kw": 359.3,
+      "shifted_load_kw": 359.3,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 8,
+      "time_slot": "08:00",
+      "natural_load_kw": 589.3,
+      "shifted_load_kw": 589.3,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 9,
+      "time_slot": "09:00",
+      "natural_load_kw": 649.1,
+      "shifted_load_kw": 649.1,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 10,
+      "time_slot": "10:00",
+      "natural_load_kw": 706.5,
+      "shifted_load_kw": 706.5,
+      "optimal_tariff_inr": 11.0,
+      "action_policy": "Standard"
+    },
+    {
+      "hour": 11,
+      "time_slot": "11:00",
+      "natural_load_kw": 782.2,
+      "shifted_load_kw": 782.2,
+      "optimal_tariff_inr": 5.8,
+      "action_policy": "Solar Discount"
+    },
+    {
+      "hour": 12,
+      "time_slot": "12:00",
+      "natural_load_kw": 821.8,
+      "shifted_load_kw": 821.8,
+      "optimal_tariff_inr": 5.8,
+      "action_policy": "Solar Discount"
+    },
+    {
+      "hour": 13,
+      "time_slot": "13:00",
+      "natural_load_kw": 848.9,
+      "shifted_load_kw": 848.9,
+      "optimal_tariff_inr": 5.8,
+      "action_policy": "Solar Discount"
+    },
+    {
+      "hour": 14,
+      "time_slot": "14:00",
+      "natural_load_kw": 864.7,
+      "shifted_load_kw": 864.7,
+      "optimal_tariff_inr": 5.8,
+      "action_policy": "Solar Discount"
+    },
+    {
+      "hour": 15,
+      "time_slot": "15:00",
+      "natural_load_kw": 863.3,
+      "shifted_load_kw": 863.3,
+      "optimal_tariff_inr": 5.8,
+      "action_policy": "Solar Discount"
+    },
+    {
+      "hour": 16,
+      "time_slot": "16:00",
+      "natural_load_kw": 823.3,
+      "shifted_load_kw": 823.3,
+      "optimal_tariff_inr": 8.2,
+      "action_policy": "Solar Discount"
+    },
+    {
+      "hour": 17,
+      "time_slot": "17:00",
+      "natural_load_kw": 794.6,
+      "shifted_load_kw": 794.6,
+      "optimal_tariff_inr": 8.2,
+      "action_policy": "Solar Discount"
+    },
+    {
+      "hour": 18,
+      "time_slot": "18:00",
+      "natural_load_kw": 969.7,
+      "shifted_load_kw": 875.5,
+      "optimal_tariff_inr": 17.8,
+      "action_policy": "Critical Peak Surge"
+    },
+    {
+      "hour": 19,
+      "time_slot": "19:00",
+      "natural_load_kw": 913.8,
+      "shifted_load_kw": 822.0,
+      "optimal_tariff_inr": 17.8,
+      "action_policy": "Critical Peak Surge"
+    },
+    {
+      "hour": 20,
+      "time_slot": "20:00",
+      "natural_load_kw": 862.3,
+      "shifted_load_kw": 901.5,
+      "optimal_tariff_inr": 8.2,
+      "action_policy": "Solar Discount"
+    },
+    {
+      "hour": 21,
+      "time_slot": "21:00",
+      "natural_load_kw": 800.4,
+      "shifted_load_kw": 865.0,
+      "optimal_tariff_inr": 8.2,
+      "action_policy": "Solar Discount"
+    },
+    {
+      "hour": 22,
+      "time_slot": "22:00",
+      "natural_load_kw": 568.4,
+      "shifted_load_kw": 633.0,
+      "optimal_tariff_inr": 8.2,
+      "action_policy": "Solar Discount"
+    },
+    {
+      "hour": 23,
+      "time_slot": "23:00",
+      "natural_load_kw": 359.6,
+      "shifted_load_kw": 377.2,
+      "optimal_tariff_inr": 8.2,
+      "action_policy": "Solar Discount"
+    }
+  ]
+}

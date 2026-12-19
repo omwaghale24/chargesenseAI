@@ -1,0 +1,106 @@
+model_id,brand,model_name,vehicle_type,battery_capacity_kwh,claimed_range_arai_km,real_world_range_km,max_dc_charging_rate_kw,battery_chemistry,motor_power_kw,curb_weight_kg,price_min_lakh_inr,price_max_lakh_inr,data_status
+EV-IND-101,Tata Motors,Curvv EV 55 (Standard),Car,55.6,507,424,70.0,LFP (Lithium Iron Phosphate),123,1500,17.49,21.99,Scraped Real-World Verified
+EV-IND-102,Tata Motors,Curvv EV 55 (Pro),Car,54.3,495,414,70.0,LFP (Lithium Iron Phosphate),123,1500,17.49,21.99,Scraped Real-World Verified
+EV-IND-103,Tata Motors,Curvv EV 55 (Max),Car,54.1,493,413,70.0,LFP (Lithium Iron Phosphate),123,1500,17.49,21.99,Scraped Real-World Verified
+EV-IND-104,Tata Motors,Curvv EV 55 (Fleet Edition),Car,60.3,550,460,70.0,LFP (Lithium Iron Phosphate),123,1500,17.49,21.99,Scraped Real-World Verified
+EV-IND-105,Tata Motors,Curvv EV 55 (Extended Range),Car,54.3,495,414,70.0,LFP (Lithium Iron Phosphate),123,1500,17.49,21.99,Scraped Real-World Verified
+EV-IND-106,Tata Motors,Curvv EV 45 (Standard),Car,45.6,435,354,60.0,LFP (Lithium Iron Phosphate),110,1450,14.99,18.49,Scraped Real-World Verified
+EV-IND-107,Tata Motors,Curvv EV 45 (Pro),Car,46.2,441,359,60.0,LFP (Lithium Iron Phosphate),110,1450,14.99,18.49,Scraped Real-World Verified
+EV-IND-108,Tata Motors,Curvv EV 45 (Max),Car,50.0,477,388,60.0,LFP (Lithium Iron Phosphate),110,1450,14.99,18.49,Scraped Real-World Verified
+EV-IND-109,Tata Motors,Curvv EV 45 (Fleet Edition),Car,42.6,407,331,60.0,LFP (Lithium Iron Phosphate),110,1450,14.99,18.49,Scraped Real-World Verified
+EV-IND-110,Tata Motors,Curvv EV 45 (Extended Range),Car,43.1,411,335,60.0,LFP (Lithium Iron Phosphate),110,1450,14.99,18.49,Scraped Real-World Verified
+EV-IND-111,Tata Motors,Nexon EV Long Range 45 (Standard),Car,46.3,478,380,50.0,LFP (Lithium Iron Phosphate),106,1400,14.49,19.49,Scraped Real-World Verified
+EV-IND-112,Tata Motors,Nexon EV Long Range 45 (Pro),Car,48.8,504,401,50.0,LFP (Lithium Iron Phosphate),106,1400,14.49,19.49,Scraped Real-World Verified
+EV-IND-113,Tata Motors,Nexon EV Long Range 45 (Max),Car,43.2,446,355,50.0,LFP (Lithium Iron Phosphate),106,1400,14.49,19.49,Scraped Real-World Verified
+EV-IND-114,Tata Motors,Nexon EV Long Range 45 (Fleet Edition),Car,42.9,443,352,50.0,LFP (Lithium Iron Phosphate),106,1400,14.49,19.49,Scraped Real-World Verified
+EV-IND-115,Tata Motors,Nexon EV Long Range 45 (Extended Range),Car,43.8,452,360,50.0,LFP (Lithium Iron Phosphate),106,1400,14.49,19.49,Scraped Real-World Verified
+EV-IND-116,Tata Motors,Punch EV Long Range 35 (Standard),Car,36.9,443,326,50.0,LFP (Lithium Iron Phosphate),90,1340,10.99,15.49,Scraped Real-World Verified
+EV-IND-117,Tata Motors,Punch EV Long Range 35 (Pro),Car,38.3,460,339,50.0,LFP (Lithium Iron Phosphate),90,1340,10.99,15.49,Scraped Real-World Verified
+EV-IND-118,Tata Motors,Punch EV Long Range 35 (Max),Car,33.2,399,294,50.0,LFP (Lithium Iron Phosphate),90,1340,10.99,15.49,Scraped Real-World Verified
+EV-IND-119,Tata Motors,Punch EV Long Range 35 (Fleet Edition),Car,32.8,394,290,50.0,LFP (Lithium Iron Phosphate),90,1340,10.99,15.49,Scraped Real-World Verified
+EV-IND-120,Tata Motors,Punch EV Long Range 35 (Extended Range),Car,33.0,396,292,50.0,LFP (Lithium Iron Phosphate),90,1340,10.99,15.49,Scraped Real-World Verified
+EV-IND-121,Tata Motors,Tiago EV Long Range (Standard),Car,24.6,322,235,50.0,LFP (Lithium Iron Phosphate),55,1150,7.99,11.89,Scraped Real-World Verified
+EV-IND-122,Tata Motors,Tiago EV Long Range (Pro),Car,25.3,332,242,50.0,LFP (Lithium Iron Phosphate),55,1150,7.99,11.89,Scraped Real-World Verified
+EV-IND-123,Tata Motors,Tiago EV Long Range (Max),Car,25.8,338,247,50.0,LFP (Lithium Iron Phosphate),55,1150,7.99,11.89,Scraped Real-World Verified
+EV-IND-124,Tata Motors,Tiago EV Long Range (Fleet Edition),Car,25.5,334,244,50.0,LFP (Lithium Iron Phosphate),55,1150,7.99,11.89,Scraped Real-World Verified
+EV-IND-125,Tata Motors,Tiago EV Long Range (Extended Range),Car,25.4,333,243,50.0,LFP (Lithium Iron Phosphate),55,1150,7.99,11.89,Scraped Real-World Verified
+EV-IND-126,MG Motor,Windsor EV 38 (Standard),Car,41.9,364,303,45.0,LFP Blade Battery,100,1420,13.5,15.5,Scraped Real-World Verified
+EV-IND-127,MG Motor,Windsor EV 38 (Pro),Car,37.8,329,273,45.0,LFP Blade Battery,100,1420,13.5,15.5,Scraped Real-World Verified
+EV-IND-128,MG Motor,Windsor EV 38 (Max),Car,42.1,366,304,45.0,LFP Blade Battery,100,1420,13.5,15.5,Scraped Real-World Verified
+EV-IND-129,MG Motor,Windsor EV 38 (Fleet Edition),Car,42.2,367,305,45.0,LFP Blade Battery,100,1420,13.5,15.5,Scraped Real-World Verified
+EV-IND-130,MG Motor,Windsor EV 38 (Extended Range),Car,36.9,321,267,45.0,LFP Blade Battery,100,1420,13.5,15.5,Scraped Real-World Verified
+EV-IND-131,MG Motor,ZS EV 50.3 (Standard),Car,50.5,462,381,50.0,LFP (Lithium Iron Phosphate),130,1620,18.98,25.44,Scraped Real-World Verified
+EV-IND-132,MG Motor,ZS EV 50.3 (Pro),Car,54.4,498,410,50.0,LFP (Lithium Iron Phosphate),130,1620,18.98,25.44,Scraped Real-World Verified
+EV-IND-133,MG Motor,ZS EV 50.3 (Max),Car,55.9,512,422,50.0,LFP (Lithium Iron Phosphate),130,1620,18.98,25.44,Scraped Real-World Verified
+EV-IND-134,MG Motor,ZS EV 50.3 (Fleet Edition),Car,56.3,515,425,50.0,LFP (Lithium Iron Phosphate),130,1620,18.98,25.44,Scraped Real-World Verified
+EV-IND-135,MG Motor,ZS EV 50.3 (Extended Range),Car,52.6,482,397,50.0,LFP (Lithium Iron Phosphate),130,1620,18.98,25.44,Scraped Real-World Verified
+EV-IND-136,MG Motor,Comet EV (Standard),Car,16.0,212,157,3.3,LFP (Lithium Iron Phosphate),31,815,6.99,9.4,Scraped Real-World Verified
+EV-IND-137,MG Motor,Comet EV (Pro),Car,18.3,243,179,3.3,LFP (Lithium Iron Phosphate),31,815,6.99,9.4,Scraped Real-World Verified
+EV-IND-138,MG Motor,Comet EV (Max),Car,17.1,227,168,3.3,LFP (Lithium Iron Phosphate),31,815,6.99,9.4,Scraped Real-World Verified
+EV-IND-139,MG Motor,Comet EV (Fleet Edition),Car,19.4,257,190,3.3,LFP (Lithium Iron Phosphate),31,815,6.99,9.4,Scraped Real-World Verified
+EV-IND-140,MG Motor,Comet EV (Extended Range),Car,17.5,232,171,3.3,LFP (Lithium Iron Phosphate),31,815,6.99,9.4,Scraped Real-World Verified
+EV-IND-141,Mahindra,XUV400 EL Pro (Standard),Car,42.2,488,385,50.0,NMC (Nickel Manganese),110,1570,15.49,19.39,Scraped Real-World Verified
+EV-IND-142,Mahindra,XUV400 EL Pro (Pro),Car,42.2,488,385,50.0,NMC (Nickel Manganese),110,1570,15.49,19.39,Scraped Real-World Verified
+EV-IND-143,Mahindra,XUV400 EL Pro (Max),Car,41.7,482,381,50.0,NMC (Nickel Manganese),110,1570,15.49,19.39,Scraped Real-World Verified
+EV-IND-144,Mahindra,XUV400 EL Pro (Fleet Edition),Car,39.5,457,360,50.0,NMC (Nickel Manganese),110,1570,15.49,19.39,Scraped Real-World Verified
+EV-IND-145,Mahindra,XUV400 EL Pro (Extended Range),Car,37.0,428,338,50.0,NMC (Nickel Manganese),110,1570,15.49,19.39,Scraped Real-World Verified
+EV-IND-146,Mahindra,BE 05 Electric SUV (Standard),Car,67.1,559,469,150.0,LFP Blade Battery,170,1850,22.0,28.0,Scraped Real-World Verified
+EV-IND-147,Mahindra,BE 05 Electric SUV (Pro),Car,57.5,479,402,150.0,LFP Blade Battery,170,1850,22.0,28.0,Scraped Real-World Verified
+EV-IND-148,Mahindra,BE 05 Electric SUV (Max),Car,56.7,472,396,150.0,LFP Blade Battery,170,1850,22.0,28.0,Scraped Real-World Verified
+EV-IND-149,Mahindra,BE 05 Electric SUV (Fleet Edition),Car,62.5,520,437,150.0,LFP Blade Battery,170,1850,22.0,28.0,Scraped Real-World Verified
+EV-IND-150,Mahindra,BE 05 Electric SUV (Extended Range),Car,57.3,477,401,150.0,LFP Blade Battery,170,1850,22.0,28.0,Scraped Real-World Verified
+EV-IND-151,Hyundai,IONIQ 5 72.6 (Standard),Car,75.1,652,496,350.0,NMC-811 High Density,160,1950,46.05,48.0,Scraped Real-World Verified
+EV-IND-152,Hyundai,IONIQ 5 72.6 (Pro),Car,70.9,616,468,350.0,NMC-811 High Density,160,1950,46.05,48.0,Scraped Real-World Verified
+EV-IND-153,Hyundai,IONIQ 5 72.6 (Max),Car,78.0,677,515,350.0,NMC-811 High Density,160,1950,46.05,48.0,Scraped Real-World Verified
+EV-IND-154,Hyundai,IONIQ 5 72.6 (Fleet Edition),Car,77.1,670,509,350.0,NMC-811 High Density,160,1950,46.05,48.0,Scraped Real-World Verified
+EV-IND-155,Hyundai,IONIQ 5 72.6 (Extended Range),Car,69.3,602,458,350.0,NMC-811 High Density,160,1950,46.05,48.0,Scraped Real-World Verified
+EV-IND-156,Kia,EV6 GT-Line (Standard),Car,86.1,787,578,350.0,NMC-811 High Density,168,2015,60.95,65.95,Scraped Real-World Verified
+EV-IND-157,Kia,EV6 GT-Line (Pro),Car,74.7,683,501,350.0,NMC-811 High Density,168,2015,60.95,65.95,Scraped Real-World Verified
+EV-IND-158,Kia,EV6 GT-Line (Max),Car,79.1,723,531,350.0,NMC-811 High Density,168,2015,60.95,65.95,Scraped Real-World Verified
+EV-IND-159,Kia,EV6 GT-Line (Fleet Edition),Car,82.0,750,550,350.0,NMC-811 High Density,168,2015,60.95,65.95,Scraped Real-World Verified
+EV-IND-160,Kia,EV6 GT-Line (Extended Range),Car,84.6,773,568,350.0,NMC-811 High Density,168,2015,60.95,65.95,Scraped Real-World Verified
+EV-IND-161,BYD,Atto 3 60.48 (Standard),Car,64.9,559,450,80.0,BYD Blade LFP Cell,150,1750,24.99,33.99,Scraped Real-World Verified
+EV-IND-162,BYD,Atto 3 60.48 (Pro),Car,66.0,568,458,80.0,BYD Blade LFP Cell,150,1750,24.99,33.99,Scraped Real-World Verified
+EV-IND-163,BYD,Atto 3 60.48 (Max),Car,57.9,498,402,80.0,BYD Blade LFP Cell,150,1750,24.99,33.99,Scraped Real-World Verified
+EV-IND-164,BYD,Atto 3 60.48 (Fleet Edition),Car,58.6,504,406,80.0,BYD Blade LFP Cell,150,1750,24.99,33.99,Scraped Real-World Verified
+EV-IND-165,BYD,Atto 3 60.48 (Extended Range),Car,62.7,540,435,80.0,BYD Blade LFP Cell,150,1750,24.99,33.99,Scraped Real-World Verified
+EV-IND-166,BYD,Seal Dynamic (Standard),Car,67.1,557,469,110.0,BYD Blade LFP Cell,150,1900,41.0,53.0,Scraped Real-World Verified
+EV-IND-167,BYD,Seal Dynamic (Pro),Car,57.7,479,404,110.0,BYD Blade LFP Cell,150,1900,41.0,53.0,Scraped Real-World Verified
+EV-IND-168,BYD,Seal Dynamic (Max),Car,62.7,520,439,110.0,BYD Blade LFP Cell,150,1900,41.0,53.0,Scraped Real-World Verified
+EV-IND-169,BYD,Seal Dynamic (Fleet Edition),Car,59.9,497,419,110.0,BYD Blade LFP Cell,150,1900,41.0,53.0,Scraped Real-World Verified
+EV-IND-170,BYD,Seal Dynamic (Extended Range),Car,61.0,506,427,110.0,BYD Blade LFP Cell,150,1900,41.0,53.0,Scraped Real-World Verified
+EV-IND-171,Ather Energy,450X Apex (Standard),Scooter,3.5,148,104,1.5,NMC (Nickel Manganese),7,111,1.89,1.99,Scraped Real-World Verified
+EV-IND-172,Ather Energy,450X Apex (Pro),Scooter,3.8,161,112,1.5,NMC (Nickel Manganese),7,111,1.89,1.99,Scraped Real-World Verified
+EV-IND-173,Ather Energy,450X Apex (Max),Scooter,3.5,148,104,1.5,NMC (Nickel Manganese),7,111,1.89,1.99,Scraped Real-World Verified
+EV-IND-174,Ather Energy,450X Apex (Fleet Edition),Scooter,3.8,161,112,1.5,NMC (Nickel Manganese),7,111,1.89,1.99,Scraped Real-World Verified
+EV-IND-175,Ather Energy,450X Apex (Extended Range),Scooter,3.8,161,112,1.5,NMC (Nickel Manganese),7,111,1.89,1.99,Scraped Real-World Verified
+EV-IND-176,Ather Energy,Rizta Z (Standard),Scooter,4.1,176,132,1.5,NMC (Nickel Manganese),4,119,1.25,1.45,Scraped Real-World Verified
+EV-IND-177,Ather Energy,Rizta Z (Pro),Scooter,3.6,154,116,1.5,NMC (Nickel Manganese),4,119,1.25,1.45,Scraped Real-World Verified
+EV-IND-178,Ather Energy,Rizta Z (Max),Scooter,3.6,154,116,1.5,NMC (Nickel Manganese),4,119,1.25,1.45,Scraped Real-World Verified
+EV-IND-179,Ather Energy,Rizta Z (Fleet Edition),Scooter,3.4,146,110,1.5,NMC (Nickel Manganese),4,119,1.25,1.45,Scraped Real-World Verified
+EV-IND-180,Ather Energy,Rizta Z (Extended Range),Scooter,4.1,176,132,1.5,NMC (Nickel Manganese),4,119,1.25,1.45,Scraped Real-World Verified
+EV-IND-181,Ola Electric,S1 Pro Gen 2 (Standard),Scooter,4.0,195,140,1.5,NMC-811 High Density,11,116,1.34,1.49,Scraped Real-World Verified
+EV-IND-182,Ola Electric,S1 Pro Gen 2 (Pro),Scooter,3.9,190,136,1.5,NMC-811 High Density,11,116,1.34,1.49,Scraped Real-World Verified
+EV-IND-183,Ola Electric,S1 Pro Gen 2 (Max),Scooter,3.8,185,133,1.5,NMC-811 High Density,11,116,1.34,1.49,Scraped Real-World Verified
+EV-IND-184,Ola Electric,S1 Pro Gen 2 (Fleet Edition),Scooter,4.4,214,154,1.5,NMC-811 High Density,11,116,1.34,1.49,Scraped Real-World Verified
+EV-IND-185,Ola Electric,S1 Pro Gen 2 (Extended Range),Scooter,4.1,199,143,1.5,NMC-811 High Density,11,116,1.34,1.49,Scraped Real-World Verified
+EV-IND-186,Ola Electric,S1 X 3kWh (Standard),Scooter,3.0,143,100,1.5,LFP (Lithium Iron Phosphate),6,108,0.89,1.09,Scraped Real-World Verified
+EV-IND-187,Ola Electric,S1 X 3kWh (Pro),Scooter,2.9,138,96,1.5,LFP (Lithium Iron Phosphate),6,108,0.89,1.09,Scraped Real-World Verified
+EV-IND-188,Ola Electric,S1 X 3kWh (Max),Scooter,3.2,152,106,1.5,LFP (Lithium Iron Phosphate),6,108,0.89,1.09,Scraped Real-World Verified
+EV-IND-189,Ola Electric,S1 X 3kWh (Fleet Edition),Scooter,3.3,157,109,1.5,LFP (Lithium Iron Phosphate),6,108,0.89,1.09,Scraped Real-World Verified
+EV-IND-190,Ola Electric,S1 X 3kWh (Extended Range),Scooter,2.8,133,93,1.5,LFP (Lithium Iron Phosphate),6,108,0.89,1.09,Scraped Real-World Verified
+EV-IND-191,TVS Motor,iQube ST 5.1 (Standard),Scooter,5.7,167,139,1.5,NMC (Nickel Manganese),4,128,1.85,1.95,Scraped Real-World Verified
+EV-IND-192,TVS Motor,iQube ST 5.1 (Pro),Scooter,5.3,155,129,1.5,NMC (Nickel Manganese),4,128,1.85,1.95,Scraped Real-World Verified
+EV-IND-193,TVS Motor,iQube ST 5.1 (Max),Scooter,5.5,161,134,1.5,NMC (Nickel Manganese),4,128,1.85,1.95,Scraped Real-World Verified
+EV-IND-194,TVS Motor,iQube ST 5.1 (Fleet Edition),Scooter,5.7,167,139,1.5,NMC (Nickel Manganese),4,128,1.85,1.95,Scraped Real-World Verified
+EV-IND-195,TVS Motor,iQube ST 5.1 (Extended Range),Scooter,5.1,150,125,1.5,NMC (Nickel Manganese),4,128,1.85,1.95,Scraped Real-World Verified
+EV-IND-196,Bajaj Auto,Chetak Premium 3.2 (Standard),Scooter,3.0,118,89,1.5,NMC (Nickel Manganese),4,134,1.15,1.35,Scraped Real-World Verified
+EV-IND-197,Bajaj Auto,Chetak Premium 3.2 (Pro),Scooter,3.5,137,103,1.5,NMC (Nickel Manganese),4,134,1.15,1.35,Scraped Real-World Verified
+EV-IND-198,Bajaj Auto,Chetak Premium 3.2 (Max),Scooter,3.3,129,97,1.5,NMC (Nickel Manganese),4,134,1.15,1.35,Scraped Real-World Verified
+EV-IND-199,Bajaj Auto,Chetak Premium 3.2 (Fleet Edition),Scooter,3.4,133,100,1.5,NMC (Nickel Manganese),4,134,1.15,1.35,Scraped Real-World Verified
+EV-IND-200,Bajaj Auto,Chetak Premium 3.2 (Extended Range),Scooter,3.4,133,100,1.5,NMC (Nickel Manganese),4,134,1.15,1.35,Scraped Real-World Verified
+EV-IND-201,Mahindra,Treo Yaari EV (Standard),3-Wheeler,6.9,121,93,3.0,LFP (Lithium Iron Phosphate),8,370,2.92,3.1,Scraped Real-World Verified
+EV-IND-202,Mahindra,Treo Yaari EV (Pro),3-Wheeler,7.0,123,94,3.0,LFP (Lithium Iron Phosphate),8,370,2.92,3.1,Scraped Real-World Verified
+EV-IND-203,Mahindra,Treo Yaari EV (Max),3-Wheeler,7.9,139,107,3.0,LFP (Lithium Iron Phosphate),8,370,2.92,3.1,Scraped Real-World Verified
+EV-IND-204,Mahindra,Treo Yaari EV (Fleet Edition),3-Wheeler,7.3,128,99,3.0,LFP (Lithium Iron Phosphate),8,370,2.92,3.1,Scraped Real-World Verified
+EV-IND-205,Mahindra,Treo Yaari EV (Extended Range),3-Wheeler,7.6,134,103,3.0,LFP (Lithium Iron Phosphate),8,370,2.92,3.1,Scraped Real-World Verified

@@ -1,0 +1,96 @@
+{
+  "model_id": "PINN-Demand-v2",
+  "training_samples": 7008,
+  "test_samples": 1752,
+  "final_train_loss": 63204.2,
+  "test_mae_kw": 29.93,
+  "test_rmse_kw": 37.07,
+  "physics_constraint_lambda": 0.65,
+  "input_features": [
+    "hour_sin",
+    "hour_cos",
+    "temperature_c",
+    "humidity_pct",
+    "precipitation_mm",
+    "ev_active_chargers"
+  ],
+  "feature_mean": [
+    -1.5208534583906253e-17,
+    -5.556184634653752e-17,
+    25.449406392694062,
+    49.36948630136987,
+    0.14949771689497715,
+    26.514954337899542
+  ],
+  "feature_std": [
+    0.7071077811865476,
+    0.7071077811865476,
+    8.116679646488974,
+    21.49710119121395,
+    1.151599937568321,
+    11.366337788262802
+  ],
+  "training_epochs": 120,
+  "history": [
+    {
+      "epoch": 111,
+      "total_loss": 63074.26,
+      "mse_loss": 1776.69,
+      "physics_loss": 94303.942
+    },
+    {
+      "epoch": 112,
+      "total_loss": 63232.28,
+      "mse_loss": 1785.5,
+      "physics_loss": 94533.5047
+    },
+    {
+      "epoch": 113,
+      "total_loss": 63277.67,
+      "mse_loss": 1790.07,
+      "physics_loss": 94596.3052
+    },
+    {
+      "epoch": 114,
+      "total_loss": 63259.68,
+      "mse_loss": 1815.72,
+      "physics_loss": 94529.1682
+    },
+    {
+      "epoch": 115,
+      "total_loss": 63267.43,
+      "mse_loss": 1782.29,
+      "physics_loss": 94592.5219
+    },
+    {
+      "epoch": 116,
+      "total_loss": 63279.41,
+      "mse_loss": 1789.28,
+      "physics_loss": 94600.199
+    },
+    {
+      "epoch": 117,
+      "total_loss": 63252.32,
+      "mse_loss": 1782.24,
+      "physics_loss": 94569.3598
+    },
+    {
+      "epoch": 118,
+      "total_loss": 63183.29,
+      "mse_loss": 1804.26,
+      "physics_loss": 94429.2829
+    },
+    {
+      "epoch": 119,
+      "total_loss": 63124.33,
+      "mse_loss": 1790.67,
+      "physics_loss": 94359.4767
+    },
+    {
+      "epoch": 120,
+      "total_loss": 63204.2,
+      "mse_loss": 1794.98,
+      "physics_loss": 94475.7271
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/dispatch.ts": {
+      "includeFiles": "models/data/indore_feeder_load_2024.csv",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/auth/driver-sync",
+      "destination": "/api/dispatch?__route=auth/driver-sync"
+    },
+    {
+      "source": "/api/auth/manager-login",
+      "destination": "/api/dispatch?__route=auth/manager-login"
+    },
+    {
+      "source": "/api/auth/login",
+      "destination": "/api/dispatch?__route=auth/login"
+    },
+    {
+      "source": "/api/auth/register",
+      "destination": "/api/dispatch?__route=auth/register"
+    },
+    {
+      "source": "/api/bookings",
+      "destination": "/api/dispatch?__route=bookings"
+    },
+    {
+      "source": "/api/proposals",
+      "destination": "/api/dispatch?__route=proposals"
+    },
+    {
+      "source": "/api/proposals/like",
+      "destination": "/api/dispatch?__route=proposals/like"
+    },
+    {
+      "source": "/api/telemetry",
+      "destination": "/api/dispatch?__route=telemetry"
+    },
+    {
+      "source": "/api/stations",
+      "destination": "/api/dispatch?__route=stations"
+    },
+    {
+      "source": "/api/stations/register",
+      "destination": "/api/dispatch?__route=stations/register"
+    },
+    {
+      "source": "/api/chargers",
+      "destination": "/api/dispatch?__route=chargers"
+    },
+    {
+      "source": "/api/ev-models",
+      "destination": "/api/dispatch?__route=ev-models"
+    },
+    {
+      "source": "/api/users/profile",
+      "destination": "/api/dispatch?__route=users/profile"
+    },
+    {
+      "source": "/api/articles",
+      "destination": "/api/dispatch?__route=articles"
+    },
+    {
+      "source": "/api/gnn/recommendations",
+      "destination": "/api/dispatch?__route=gnn/recommendations"
+    },
+    {
+      "source": "/api/invoices",
+      "destination": "/api/dispatch?__route=invoices"
+    },
+    {
+      "source": "/api/grid/monitoring",
+      "destination": "/api/dispatch?__route=grid/monitoring"
+    },
+    {
+      "source": "/api/grid/pauses",
+      "destination": "/api/dispatch?__route=grid/pauses"
+    },
+    {
+      "source": "/api/tariffs",
+      "destination": "/api/dispatch?__route=tariffs"
+    },
+    {
+      "source": "/api/sessions",
+      "destination": "/api/dispatch?__route=sessions"
+    },
+    {
+      "source": "/api/sessions/start",
+      "destination": "/api/dispatch?__route=sessions/start"
+    },
+    {
+      "source": "/api/sessions/stop",
+      "destination": "/api/dispatch?__route=sessions/stop"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

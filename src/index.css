@@ -1,0 +1,180 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  
+  body {
+    background-color: #FFFFFF;
+    color: #000000;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    letter-spacing: -0.01em;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
+    color: #000000;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+  }
+
+  p, span, div, label, li, td, th {
+    color: inherit;
+  }
+}
+
+/* Custom scrollbar for clean white professional layout */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F8FAFC;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #64748B;
+}
+
+@layer components {
+  /* ─── White Card & Surface System ─── */
+  .eco-card {
+    @apply bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md hover:border-emerald-600 transition-all duration-300;
+  }
+
+  .eco-card-interactive {
+    @apply bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-lg hover:border-emerald-600 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer text-black;
+  }
+
+  .glass-panel {
+    @apply bg-white border border-slate-200 shadow-sm;
+  }
+
+  .glass-card {
+    @apply bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-300;
+  }
+
+  /* ─── Typography Utilities ─── */
+  .font-space {
+    font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
+  }
+
+  .section-title {
+    @apply text-2xl sm:text-3xl lg:text-4xl font-extrabold text-black leading-tight;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.03em;
+  }
+
+  .section-subtitle {
+    @apply text-slate-700 text-sm leading-relaxed max-w-2xl font-normal;
+  }
+
+  /* ─── News & EV Cards ─── */
+  .news-card {
+    @apply relative bg-white rounded-2xl border border-slate-200 shadow-sm
+           overflow-hidden hover:border-emerald-600 hover:shadow-lg
+           transition-all duration-300 cursor-pointer;
+  }
+
+  .ev-card {
+    @apply relative bg-white rounded-2xl border border-slate-200 shadow-sm
+           overflow-hidden hover:border-cyan-600 hover:shadow-lg
+           transition-all duration-300 cursor-pointer;
+  }
+
+  /* ─── Badges ─── */
+  .badge-green {
+    @apply text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 uppercase tracking-wider;
+  }
+
+  .badge-cyan {
+    @apply text-[10px] font-bold px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-900 border border-cyan-300 uppercase tracking-wider;
+  }
+
+  .badge-blue {
+    @apply text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-300 uppercase tracking-wider;
+  }
+
+  .badge-purple {
+    @apply text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-300 uppercase tracking-wider;
+  }
+
+  /* ─── Buttons ─── */
+  .btn-primary {
+    @apply flex items-center justify-center gap-2 px-5 py-2.5 bg-black text-white font-bold rounded-xl
+           hover:bg-emerald-600 transition-all duration-200 shadow-md
+           hover:shadow-lg hover:scale-[1.02] text-sm;
+  }
+
+  .btn-secondary {
+    @apply flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-100 text-black font-bold rounded-xl
+           border border-slate-300 hover:bg-slate-200
+           transition-all duration-200 text-sm;
+  }
+
+  .btn-outline {
+    @apply flex items-center justify-center gap-2 px-5 py-2.5 bg-transparent text-black font-bold rounded-xl
+           border border-black hover:bg-black hover:text-white
+           transition-all duration-200 text-sm;
+  }
+
+  /* ─── Inputs ─── */
+  .input-ev {
+    @apply w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-black
+           placeholder:text-slate-500 focus:outline-none focus:border-black focus:ring-2 focus:ring-black/10
+           transition-all duration-200 shadow-sm font-medium;
+  }
+}
+
+/* ─── Marquee Animation ─── */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  animation: marquee 35s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* ─── Leaflet Map Light Overrides ─── */
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  background: #F8FAFC !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border-radius: 1rem !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.15) !important;
+}
+
+.leaflet-popup-tip {
+  background: #FFFFFF !important;
+}
+
+/* ─── Hide scrollbars for carousels ─── */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

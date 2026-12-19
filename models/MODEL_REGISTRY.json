@@ -1,0 +1,181 @@
+{
+  "registry_version": "2.4.0",
+  "project": "ChargeSense-AI",
+  "discom_partner": "Madhya Pradesh Paschim Kshetra Vidyut Vitaran Co. Ltd. (MPPKVVCL)",
+  "region": "Indore Municipal Corporation & Malwa Distribution Region",
+  "models": [
+    {
+      "id": "PINN-Demand-v2",
+      "name": "Physics-Informed Neural Network Grid Demand Forecaster",
+      "framework": "PyTorch 2.2",
+      "architecture": "MLP-Residual with Kirchhoff & Power-Balance Regularization Layer",
+      "input_features": [
+        "hour_of_day_sin",
+        "hour_of_day_cos",
+        "day_of_week",
+        "ambient_temperature_celsius",
+        "humidity_pct",
+        "precipitation_mm",
+        "historical_feeder_kw_lag1",
+        "historical_feeder_kw_lag24",
+        "active_ev_fleet_count",
+        "transformer_rated_capacity_kva"
+      ],
+      "output_target": "predicted_feeder_demand_kw",
+      "physics_constraints": [
+        "Ohm's Law Feeder Voltage Drop (V = I * R)",
+        "Kirchhoff's Current Law (sum(I_in) = sum(I_out))",
+        "Thermal Headroom Upper Bound (P <= P_max_transformer * 0.95)"
+      ],
+      "hyperparameters": {
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "epochs": 150,
+        "lambda_physics_weight": 0.65,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001
+      },
+      "evaluation_metrics": {
+        "standard_dnn_mae_kw": 84.6,
+        "pinn_mae_kw": 52.1,
+        "extreme_heatwave_mae_kw": 61.4,
+        "physics_constraint_violation_rate_pct": 0.02
+      },
+      "notebook_path": "models/notebooks/01_PINN_Grid_Demand_Forecasting.ipynb",
+      "script_path": "models/scripts/train_pinn.py"
+    },
+    {
+      "id": "PI-LSTM-v2",
+      "name": "Physics-Informed LSTM Recurrent Feeder Load Forecaster",
+      "framework": "PyTorch",
+      "architecture": "Two-layer LSTM (7 inputs, 64 hidden units) with Dense(32, tanh) output head",
+      "input_sequence": "24-hour lookback window",
+      "output_target": "total_feeder_demand_kw",
+      "physics_constraints": [
+        "Thermal penalty above 902.5 kW during training",
+        "Hard 902.5 kW ceiling during inference"
+      ],
+      "hyperparameters": {
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "epochs": 80,
+        "lambda_physics_weight": 0.65,
+        "sequence_length": 24
+      },
+      "notebook_path": "model_model/trained/pilstm/csaip2v2-pilstm.ipynb",
+      "input_features": [
+        "hour_sin",
+        "hour_cos",
+        "day_of_week",
+        "ambient_temp_celsius",
+        "humidity_pct",
+        "solar_ghi_kw_m2",
+        "active_ev_fleet_count"
+      ],
+      "weights_path": "models/saved_models/pinn_lstm_model_weights.pth",
+      "scaler_path": "models/saved_models/pinn_lstm_scaler.npz"
+    },
+    {
+      "id": "GNN-Place-v3",
+      "name": "Spatial Graph Neural Network for EV Fast-Charger Placement",
+      "framework": "PyTorch",
+      "architecture": "Three graph convolution layers with separate neighbor and self connections",
+      "graph_structure": {
+        "nodes": "Indore substation and ward candidates",
+        "node_features": 6,
+        "edges": "Charging-site spatial and feeder graph"
+      },
+      "hyperparameters": {
+        "hidden_channels": 32,
+        "num_layers": 3,
+        "learning_rate": 0.012,
+        "epochs": 420,
+        "overload_penalty_weight": 0.35
+      },
+      "notebook_path": "model_model/trained/gnn/csaip2v2-gnn.ipynb",
+      "weights_path": "models/saved_models/gnn_placement_weights.npz",
+      "results_path": "model_model/trained/gnn/indore_gnn_siting_ranked_results.csv"
+    },
+    {
+      "id": "DQN-Tariff-v3",
+      "name": "Reinforcement Learning Adaptive Tariff & Peak Shaving Scheduler",
+      "framework": "PyTorch Double DQN",
+      "state_space": [
+        "hour",
+        "baseline feeder load",
+        "EV load",
+        "solar generation",
+        "ambient temperature",
+        "transformer thermal headroom",
+        "EV backlog"
+      ],
+      "action_space": [
+        "Solar discount",
+        "Standard tariff",
+        "Critical peak surge"
+      ],
+      "reward_function": "Balances transformer overload penalties, driver affordability and unserved EV energy across real feeder and solar days.",
+      "hyperparameters": {
+        "episodes": 1200,
+        "learning_rate": 0.001,
+        "discount_factor_gamma": 0.99,
+        "replay_buffer_capacity": 30000
+      },
+      "evaluation_metrics": {
+        "heldout_days": 55,
+        "heldout_overload_hours_unmanaged": 90,
+        "heldout_overload_hours_rl": 25,
+        "heldout_mean_peak_kw_unmanaged": 974.3,
+        "heldout_mean_peak_kw_rl": 902.8,
+        "heldout_mean_unserved_ev_kwh_per_day": 2.4,
+        "avg_driver_savings_pct_discounted_hours": 33.8
+      },
+      "notebook_path": "model_model/trained/rl/csaip2v2-rl.ipynb",
+      "weights_path": "models/saved_models/rl_tariff_dqn_weights.pth",
+      "qtable_path": "models/saved_models/rl_tariff_qtable_weights.npz",
+      "schedule_path": "model_model/trained/rl/rl_optimal_tariff_schedule.csv"
+    },
+    {
+      "id": "V2G-Degrade-v1",
+      "name": "Electrochemical Battery Lifecycle & V2G Arbitrage Model",
+      "framework": "Semi-Empirical Physics Model (Schenk et al. 2023 Calibration)",
+      "chemistry_support": [
+        "LFP (LiFePO4)",
+        "NMC-811 (LiNiMnCoO2)"
+      ],
+      "parameters": {
+        "base_cycle_loss_factor": 0.0004,
+        "depth_of_discharge_exponent": 1.6,
+        "c_rate_acceleration_factor": 0.4,
+        "annual_aging_drift": 0.05,
+        "battery_pack_kwh": 60,
+        "cell_replacement_cost_usd_kwh": 120
+      },
+      "evaluation_metrics": {
+        "10yr_retained_soh_pct": 74.8,
+        "10yr_net_arbitrage_surplus_inr_lakhs": 6.4,
+        "break_even_year": 4.2
+      },
+      "notebook_path": "models/notebooks/04_V2G_Battery_Degradation_Arbitrage.ipynb",
+      "script_path": "models/scripts/train_v2g_model.py"
+    },
+    {
+      "id": "Solar-Synergy-v2",
+      "name": "Spatial Solar Rooftop & EV Feeder Co-Optimization Engine",
+      "framework": "Multi-Criteria Spatial Optimization & Analytical Hierarchy Process (AHP)",
+      "weights": {
+        "solar_irradiance_ghi": 0.35,
+        "rooftop_surface_potential": 0.25,
+        "ev_demand_overlap": 0.25,
+        "grid_dependency_reduction": 0.15
+      },
+      "evaluation_metrics": {
+        "identified_solar_first_sites_indore": 7,
+        "grid_import_curtailment_pct": 42.1,
+        "co2_abatement_tons_yr": 1280
+      },
+      "notebook_path": "models/notebooks/05_Solar_Synergy_Feeder_Optimization.ipynb",
+      "script_path": "models/scripts/train_solar_synergy.py"
+    }
+  ]
+}
