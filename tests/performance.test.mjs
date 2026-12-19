@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { stationDayStart, stationHour } from '../server/_utils/stationTime.ts'
 
@@ -25,4 +25,15 @@ test('built homepage has no blocking external styles or eager model, map and PDF
     jsBytes += gzipSync(readFileSync(new URL(asset, dist))).length
   }
   assert.ok(jsBytes < 150 * 1024, 'Initial compressed JavaScript exceeded 150 KiB')
+})
+
+test('homepage defers the long charging clips and stays within video budgets', () => {
+  const assets = new URL('../dist/assets/', import.meta.url)
+  const html = readFileSync(new URL('../index.html', assets), 'utf8')
+  assert.doesNotMatch(html, /charge-(896|1600)-[^"]+\.mp4/)
+  for (const [name, limitKiB] of [['station', 150], ['charge-896', 2048], ['charge-1600', 4096]]) {
+    const file = readdirSync(assets).find(f => f.startsWith(name + '-') && f.endsWith('.mp4'))
+    assert.ok(file, 'Missing video ' + name)
+    assert.ok(statSync(new URL(file, assets)).size <= limitKiB * 1024, name + ' exceeds video budget')
+  }
 })
