@@ -10,11 +10,15 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ message: 'Method not allowed' });
   }
 
+  return stopSession(req, res);
+}
+
+export async function stopSession(req: any, res: any) {
   const manager = await requireRole(req, res, ['station_manager']);
   if (!manager) return;
 
   try {
-    const { bookingId, reason = 'Normal Completion' } = req.body ?? {};
+    const { bookingId, reason, stopReason, cancellationReason } = req.body ?? {};
     if (!bookingId) {
       return res.status(400).json({ message: 'bookingId is required' });
     }
@@ -37,7 +41,7 @@ export default async function handler(req: any, res: any) {
     const { booking: finalized, invoice, meter } = await finalizeSessionAndInvoice({
       booking,
       stoppedBy: manager.email || manager.userId,
-      stopReason: String(reason),
+      stopReason: String(reason || stopReason || cancellationReason || 'Normal Completion'),
     });
 
     return res.status(200).json({

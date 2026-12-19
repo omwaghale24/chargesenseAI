@@ -412,7 +412,7 @@ export async function updateDriverProfile(payload: Record<string, any>) {
 
 export async function updateBookingStatus(
   bookingId: string,
-  status: 'CANCELLED' | 'COMPLETED' | 'ACTIVE',
+  status: 'CANCELLED' | 'COMPLETED',
   cancellationReason?: string
 ) {
   const res = await axios.patch(

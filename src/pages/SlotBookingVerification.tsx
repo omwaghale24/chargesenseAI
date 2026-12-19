@@ -121,13 +121,13 @@ export default function SlotBookingVerification() {
     setChargers((prev) => prev.map((c) => (c.chargerId === charger.chargerId ? { ...c, ...updated } : c)));
   };
 
-  const handleBookingAction = async (bookingId: string, status: 'CANCELLED' | 'COMPLETED') => {
-    await updateBookingStatus(
-      bookingId,
-      status,
-      status === 'CANCELLED' ? 'Cancelled by Station Manager' : undefined
-    );
-    await loadLiveOps();
+  const handleCancel = async (bookingId: string) => {
+    try {
+      await updateBookingStatus(bookingId, 'CANCELLED', 'Cancelled by Station Manager');
+      await loadLiveOps();
+    } catch (err: any) {
+      setSessionMsg({ type: 'err', text: err?.response?.data?.message || 'Unable to cancel booking.' });
+    }
   };
 
   return (
@@ -235,22 +235,25 @@ export default function SlotBookingVerification() {
                     </div>
                     {isActive && (
                       <div className="flex items-center gap-1.5 shrink-0">
+                        {bk.status === 'ACTIVE' ? (
                         <button
                           type="button"
-                          onClick={() => handleBookingAction(bkId, 'COMPLETED')}
+                          onClick={() => handleStopSession(bkId, 'Completed by Station Manager')}
                           className="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                           title="Complete & Issue Invoice"
                         >
                           <CheckCircle2 className="w-3 h-3" /> Complete
                         </button>
+                        ) : (
                         <button
                           type="button"
-                          onClick={() => handleBookingAction(bkId, 'CANCELLED')}
+                          onClick={() => handleCancel(bkId)}
                           className="px-2 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                           title="Cancel Booking"
                         >
                           <XCircle className="w-3 h-3" /> Cancel
                         </button>
+                        )}
                       </div>
                     )}
                   </div>

@@ -4,7 +4,7 @@ import Station from '../_models/Station.js';
 import Charger from '../_models/Charger.js';
 import BookingPause from '../_models/BookingPause.js';
 import { requireRole } from '../_utils/auth.js';
-import { expireNoShowBookings, hashBoundOtp } from '../_utils/bookingLifecycle.js';
+import { computeSimulatedMeter, hashBoundOtp } from '../_utils/bookingLifecycle.js';
 
 const MAX_OTP_ATTEMPTS = 5;
 
@@ -15,6 +15,10 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ message: 'Method not allowed' });
   }
 
+  return startSession(req, res);
+}
+
+export async function startSession(req: any, res: any, bookingResponse = false) {
   const manager = await requireRole(req, res, ['station_manager']);
   if (!manager) return;
 
@@ -24,13 +28,6 @@ export default async function handler(req: any, res: any) {
     if (!bookingId || !/^\d{4}$/.test(cleanOtp)) {
       return res.status(400).json({ message: 'Valid bookingId and 4-digit OTP are required' });
     }
-
-    await expireNoShowBookings({
-      $or: [
-        { bookingId: String(bookingId) },
-        ...(/^[0-9a-fA-F]{24}$/.test(String(bookingId)) ? [{ _id: bookingId }] : []),
-      ],
-    });
 
     const booking: any = await Booking.findOne({
       $or: [
@@ -63,11 +60,11 @@ export default async function handler(req: any, res: any) {
 
     if (now < validFrom) {
       return res.status(409).json({
-        message: `OTP becomes usable at the booked slot start time (${validFrom.toLocaleTimeString()})`,
+        message: `OTP becomes usable at the booked slot start time (${validFrom.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })})`,
       });
     }
 
-    if (now > expiresAt) {
+    if (now > expiresAt || now >= booking.endTime) {
       booking.status = 'EXPIRED_NO_SHOW';
       booking.otpConsumed = true;
       await booking.save();
@@ -87,16 +84,17 @@ export default async function handler(req: any, res: any) {
     }
 
     // Recheck station, charger operational state, and active pauses before starting
-    const station: any = await Station.findOne({ id: booking.stationId }).lean();
-    if (!station || !station.isRegistered) {
-      return res.status(403).json({ message: 'Station is not registered' });
+    const [station, charger] = await Promise.all([
+      Station.findOne({ id: booking.stationId }).select('isRegistered feederId status').lean(),
+      booking.chargerId
+        ? Charger.findOne({ chargerId: booking.chargerId, stationId: booking.stationId }).select('operationalState').lean()
+        : null,
+    ]);
+    if (!station?.isRegistered || station.status === 'OFFLINE') {
+      return res.status(409).json({ message: 'Station is unavailable' });
     }
-
-    if (booking.chargerId) {
-      const charger: any = await Charger.findOne({ chargerId: booking.chargerId }).lean();
-      if (charger && charger.operationalState !== 'OPERATIONAL') {
-        return res.status(409).json({ message: 'Charger is not operational' });
-      }
+    if (booking.chargerId && charger?.operationalState !== 'OPERATIONAL') {
+      return res.status(409).json({ message: 'Charger is not operational' });
     }
 
     const activePause = await BookingPause.findOne({
@@ -140,6 +138,9 @@ export default async function handler(req: any, res: any) {
       return res.status(409).json({ message: 'OTP already consumed' });
     }
 
+    if (bookingResponse) {
+      return res.status(200).json({ ...started, liveMeter: computeSimulatedMeter(started, now) });
+    }
     return res.status(200).json({
       message: 'Charging session started',
       session: started,

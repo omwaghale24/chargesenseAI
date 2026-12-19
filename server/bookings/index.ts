@@ -1,3 +1,5 @@
+import { startSession } from '../sessions/start.js';
+import { stopSession } from '../sessions/stop.js';
 import { stationHour } from '../_utils/stationTime.js';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
@@ -11,7 +13,6 @@ import { requireAuth, verifyRequestAuth } from '../_utils/auth.js';
 import {
   computeSimulatedMeter,
   expireNoShowBookings,
-  finalizeSessionAndInvoice,
   hashBoundOtp,
 } from '../_utils/bookingLifecycle.js';
 
@@ -305,11 +306,15 @@ export default async function handler(req: any, res: any) {
   }
 
   if (req.method === 'PATCH') {
+    // Keep the booking UI and the session API on the same OTP and meter lifecycle.
+    if (req.body?.action === 'VERIFY_OTP_START') return startSession(req, res, true);
+    if (req.body?.action === 'STOP_SESSION' || req.body?.status === 'COMPLETED') return stopSession(req, res);
+
     const authUser = await requireAuth(req, res);
     if (!authUser) return;
 
     try {
-      const { bookingId, status, action, otp, cancellationReason, stopReason } = req.body ?? {};
+      const { bookingId, status, action, cancellationReason } = req.body ?? {};
       if (!bookingId) {
         return res.status(400).json({ message: 'bookingId is required' });
       }
@@ -319,7 +324,7 @@ export default async function handler(req: any, res: any) {
           { bookingId: String(bookingId) },
           ...(String(bookingId).match(/^[0-9a-fA-F]{24}$/) ? [{ _id: bookingId }] : []),
         ],
-      }).select('+otpHash');
+      });
 
       if (!booking) {
         return res.status(404).json({ message: 'Booking not found' });
@@ -340,89 +345,42 @@ export default async function handler(req: any, res: any) {
         }
         const plainOtp = String(crypto.randomInt(1000, 10000));
         const bId = booking.bookingId || String(booking._id);
-        booking.status = 'CONFIRMED';
-        booking.otpHash = hashBoundOtp({
+        const otpHash = hashBoundOtp({
           bookingId: bId,
           stationId: booking.stationId,
-          chargerId: booking.chargerId || `${booking.stationId}-ch-1`,
+          chargerId: booking.chargerId || (booking.stationId + '-ch-1'),
           otp: plainOtp,
         });
-        booking.otpValidFrom = booking.startTime;
-        const slotWindowEnd = new Date(new Date(booking.startTime).getTime() + 15 * 60 * 1000);
-        const minConfirmWindow = new Date(Date.now() + 15 * 60 * 1000);
-        booking.otpExpiresAt = slotWindowEnd > minConfirmWindow ? slotWindowEnd : minConfirmWindow;
-        booking.otpConsumed = false;
-        booking.prototypeBookingFeeInr = 50;
-        await booking.save();
-
-        const obj = booking.toObject();
-        delete obj.otpHash;
-        return res.status(200).json({ ...obj, otp: plainOtp });
-      }
-
-      if (action === 'VERIFY_OTP_START') {
-        if (authUser.role !== 'station_manager') {
-          return res.status(403).json({ message: 'Only station managers can verify OTP and start charging' });
-        }
-        if (booking.status !== 'CONFIRMED' || booking.otpConsumed) {
-          return res.status(409).json({ message: 'Booking is not eligible to start charging' });
-        }
         const now = new Date();
-        if (booking.otpExpiresAt && now > new Date(booking.otpExpiresAt)) {
-          booking.status = 'EXPIRED_NO_SHOW';
-          booking.otpConsumed = true;
-          booking.cancellationReason = 'No-show: OTP expired 15 minutes after slot start';
-          await booking.save();
-          return res.status(410).json({ message: 'OTP expired (no-show). Slot released.' });
-        }
-
-        const expectedHash = hashBoundOtp({
-          bookingId: booking.bookingId || String(booking._id),
-          stationId: booking.stationId,
-          chargerId: booking.chargerId || `${booking.stationId}-ch-1`,
-          otp: String(otp ?? '').trim(),
-        });
-        if (!booking.otpHash || expectedHash !== booking.otpHash) {
-          booking.otpAttempts = (booking.otpAttempts || 0) + 1;
-          await booking.save();
-          return res.status(401).json({ message: 'Invalid 4-digit OTP' });
-        }
-
-        booking.otpConsumed = true;
-        booking.status = 'ACTIVE';
-        booking.sessionStatus = 'CHARGING';
-        booking.sessionStartedAt = now;
-        booking.startingMeterKwh = 100;
-        await booking.save();
-
-        const obj = booking.toObject();
-        delete obj.otpHash;
-        return res.status(200).json({ ...obj, liveMeter: computeSimulatedMeter(booking, now) });
+        const expires = Math.min(+booking.endTime, Math.max(+booking.startTime, +now) + 15 * 60000);
+        const confirmed = await Booking.findOneAndUpdate(
+          { _id: booking._id, status: 'PENDING', otpExpiresAt: { $gte: now }, endTime: { $gt: now } },
+          { $set: {
+            status: 'CONFIRMED', otpHash, otpConsumed: false, otpValidFrom: booking.startTime,
+            otpExpiresAt: new Date(expires), prototypeBookingFeeInr: 50,
+          } },
+          { new: true }
+        ).select('-otpHash -otp').lean();
+        if (!confirmed) return res.status(409).json({ message: 'This hold is no longer available.' });
+        return res.status(200).json({ ...confirmed, otp: plainOtp });
       }
 
-      if (action === 'STOP_SESSION' || status === 'COMPLETED') {
-        const result = await finalizeSessionAndInvoice({
-          booking,
-          stoppedBy: authUser.email || authUser.userId,
-          stopReason: stopReason || cancellationReason || 'Stopped by manager',
-        });
-        return res.status(200).json(result);
-      }
-
-      if (!['CANCELLED', 'ACTIVE'].includes(status)) {
+      if (status !== 'CANCELLED') {
         return res.status(400).json({ message: 'Valid action or status required' });
       }
-
-      booking.status = status;
-      if (status === 'CANCELLED') {
-        booking.cancelledBy = authUser.role === 'station_manager' ? 'MANAGER' : 'DRIVER';
-        booking.cancellationReason = cancellationReason || 'Cancelled';
-        booking.cancelledAt = new Date();
-        booking.otpConsumed = true;
-      }
-      await booking.save();
-
-      return res.status(200).json(booking);
+      const cancelled = await Booking.findOneAndUpdate(
+        { _id: booking._id, status: { $in: ['PENDING', 'CONFIRMED'] } },
+        { $set: {
+          status: 'CANCELLED',
+          cancelledBy: authUser.role === 'station_manager' ? 'MANAGER' : 'DRIVER',
+          cancellationReason: cancellationReason || 'Cancelled',
+          cancelledAt: new Date(),
+          otpConsumed: true,
+        } },
+        { new: true }
+      ).select('-otpHash -otp').lean();
+      if (!cancelled) return res.status(409).json({ message: 'Only pending and confirmed bookings can be cancelled' });
+      return res.status(200).json(cancelled);
     } catch {
       return res.status(500).json({ message: 'Error updating booking' });
     }
